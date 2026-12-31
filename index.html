@@ -8,7 +8,13 @@
   <!-- Load Inter font for clean geometric sans-serif typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700;800&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+
+  <!-- PeerJS for DRIFT 1v1 Multiplayer (with automatic jsDelivr fallback) -->
+  <script
+    src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"
+    onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';document.head.appendChild(s);"
+  ></script>
 
   <!-- Load Tailwind CSS for responsive layout and utility styling -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -465,6 +471,1403 @@
       pointer-events: auto;
     }
 
+    /* ==========================================================================
+       Embedded DRIFT Game (Scoped to #drift-view so no styles leak)
+       ========================================================================== */
+    #drift-view {
+      --bg-page: #14161a;
+      --accent-1: #e2e8f0;
+      --accent-2: #94a3b8;
+      --card-bg: rgba(20, 23, 29, 0.94);
+      --card-border: rgba(255, 255, 255, 0.14);
+      --btn-text: #0f172a;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #drift-view * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #drift-view input {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    #drift-view #gameCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      touch-action: none;
+    }
+
+    #drift-view .touch-highlight {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 22vw;
+      max-width: 180px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+      z-index: 5;
+    }
+
+    #drift-view #highlight-left {
+      left: 0;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.18), transparent);
+    }
+
+    #drift-view #highlight-right {
+      right: 0;
+      background: linear-gradient(270deg, rgba(255, 255, 255, 0.18), transparent);
+    }
+
+    #drift-view .touch-highlight.active {
+      opacity: 1;
+    }
+
+    #drift-view #hud {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 14px 16px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    #drift-view .hud-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      background: rgba(12, 15, 20, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(6px);
+      padding: 8px 13px;
+      border-radius: 14px;
+    }
+
+    #drift-view .hud-label {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+    }
+
+    #drift-view .hud-score {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--accent-1);
+    }
+
+    #drift-view .hud-meta-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 3px;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    #drift-view #combo-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      opacity: 0;
+      transform: translateY(-6px) scale(0.95);
+      transition: opacity 0.15s ease, transform 0.15s ease;
+      background: rgba(12, 15, 20, 0.68);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      padding: 7px 14px;
+      border-radius: 14px;
+    }
+
+    #drift-view #combo-container.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    #drift-view #combo-value {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #facc15;
+      letter-spacing: 0.06em;
+    }
+
+    #drift-view .combo-bar-bg {
+      width: 110px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+    }
+
+    #drift-view #combo-bar-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #facc15, #fb7185);
+      border-radius: 999px;
+    }
+
+    #drift-view .hud-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    #drift-view .hud-coin-pill,
+    #drift-view .coin-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: rgba(250, 204, 21, 0.14);
+      border: 1px solid rgba(250, 204, 21, 0.4);
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #fde047;
+    }
+
+    #drift-view .coin-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #facc15;
+      color: #1e1b08;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+
+    #drift-view .btn-drift-lobby {
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(15, 18, 24, 0.78);
+      color: #f8fafc;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: background 0.14s ease, transform 0.12s ease;
+    }
+
+    #drift-view .btn-drift-lobby:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    #drift-view .btn-drift-lobby:active {
+      transform: scale(0.95);
+    }
+
+    #drift-view #mute-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(15, 18, 24, 0.72);
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.14s ease, transform 0.12s ease;
+    }
+
+    #drift-view #mute-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    #drift-view #mute-btn:active {
+      transform: scale(0.95);
+    }
+
+    #drift-view #mute-btn svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    #drift-view #powerup-hud {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      z-index: 11;
+      pointer-events: none;
+      max-width: 94vw;
+    }
+
+    #drift-view .pu-pill {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 116px;
+      padding: 7px 11px;
+      border-radius: 12px;
+      background: rgba(10, 13, 20, 0.82);
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(6px);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+    }
+
+    #drift-view .pu-pill-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    #drift-view .pu-bar-bg {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+    }
+
+    #drift-view .pu-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    #drift-view .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(8, 10, 14, 0.68);
+      backdrop-filter: blur(6px);
+      z-index: 20;
+    }
+
+    #drift-view #shop-overlay,
+    #drift-view #leaderboard-overlay,
+    #drift-view #versus-overlay,
+    #drift-view #vs-result-overlay {
+      z-index: 30;
+    }
+
+    #drift-view .overlay.hidden {
+      display: none !important;
+    }
+
+    #drift-view .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 24px 22px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      max-height: 92vh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    #drift-view .card-shop {
+      max-width: 640px;
+    }
+
+    #drift-view .card-leaderboard {
+      max-width: 660px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    #drift-view .title {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: clamp(2.2rem, 7vw, 3rem);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      line-height: 1.05;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    #drift-view .subtitle {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-bottom: 18px;
+    }
+
+    #drift-view .controls-hint {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    #drift-view .zone-box {
+      padding: 12px 10px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    #drift-view .zone-icon {
+      font-size: 1.45rem;
+      margin-bottom: 4px;
+      color: var(--accent-1);
+    }
+
+    #drift-view .zone-text {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    #drift-view .zone-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    #drift-view .btn-row {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 10px;
+    }
+
+    #drift-view .btn-primary {
+      padding: 14px 16px;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--btn-text);
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+
+    #drift-view .btn-primary:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    #drift-view .btn-primary:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    #drift-view .btn-shop {
+      padding: 14px 14px;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #fde047;
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      border-radius: 14px;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+
+    #drift-view .btn-shop:hover {
+      background: rgba(250, 204, 21, 0.22);
+      transform: translateY(-1px);
+    }
+
+    #drift-view .btn-shop:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    #drift-view .btn-leaderboard {
+      width: 100%;
+      margin-top: 10px;
+      padding: 13px 16px;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.96rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+
+    #drift-view .btn-leaderboard:hover {
+      background: rgba(255, 255, 255, 0.15);
+      transform: translateY(-1px);
+    }
+
+    #drift-view .btn-leaderboard:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    #drift-view .btn-row-secondary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    #drift-view .btn-row-secondary .btn-leaderboard {
+      margin-top: 0;
+    }
+
+    #drift-view .btn-versus {
+      width: 100%;
+      padding: 13px 14px;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.94rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #ffffff;
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.28), rgba(139, 92, 246, 0.34));
+      border: 1px solid rgba(236, 72, 153, 0.58);
+      border-radius: 14px;
+      cursor: pointer;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+
+    #drift-view .btn-versus:hover {
+      filter: brightness(1.14);
+      transform: translateY(-1px);
+    }
+
+    #drift-view .btn-versus:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    #drift-view .btn-return-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 12px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-decoration: underline;
+      cursor: pointer;
+      transition: color 0.14s ease;
+    }
+
+    #drift-view .btn-return-link:hover {
+      color: #ffffff;
+    }
+
+    #drift-view #vs-hud {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 14px;
+      border-radius: 16px;
+      background: rgba(12, 15, 22, 0.84);
+      border: 1.5px solid rgba(236, 72, 153, 0.55);
+      backdrop-filter: blur(8px);
+      z-index: 12;
+      pointer-events: none;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    #drift-view #vs-hud.active {
+      display: flex;
+    }
+
+    #drift-view .vs-hud-side {
+      display: flex;
+      flex-direction: column;
+      min-width: 72px;
+    }
+
+    #drift-view .vs-hud-side.you {
+      text-align: right;
+    }
+
+    #drift-view .vs-hud-side.opp {
+      text-align: left;
+    }
+
+    #drift-view .vs-hud-name {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      max-width: 88px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    #drift-view .vs-hud-score {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    #drift-view .vs-hud-score.you { color: #38bdf8; }
+    #drift-view .vs-hud-score.opp { color: #f472b6; }
+
+    #drift-view .vs-hud-timer {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fde047;
+      min-width: 64px;
+      text-align: center;
+    }
+
+    #drift-view .vs-hud-timer.urgent {
+      color: #fb7185;
+      border-color: rgba(251, 113, 133, 0.65);
+      background: rgba(225, 29, 72, 0.22);
+    }
+
+    #drift-view.versus-active #combo-container {
+      margin-top: 66px;
+    }
+
+    #drift-view .vs-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+
+    #drift-view .vs-box-title {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #f472b6;
+      margin-bottom: 8px;
+    }
+
+    #drift-view .vs-code-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    #drift-view .vs-code-display {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1.5px dashed rgba(56, 189, 248, 0.6);
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      text-align: center;
+      color: #38bdf8;
+    }
+
+    #drift-view .vs-status {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      margin-top: 8px;
+      min-height: 20px;
+      text-align: center;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    #drift-view .vs-status.ok { color: #4ade80; }
+    #drift-view .vs-status.err { color: #fb7185; }
+
+    #drift-view .vs-transport-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 4px 11px;
+      margin-bottom: 12px;
+      border-radius: 999px;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(250, 204, 21, 0.14);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      color: #fde047;
+    }
+
+    #drift-view .vs-transport-pill.cloud {
+      background: rgba(74, 222, 128, 0.16);
+      border-color: rgba(74, 222, 128, 0.55);
+      color: #4ade80;
+    }
+
+    #drift-view .vs-uid-note {
+      margin-top: 8px;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      word-break: break-all;
+      opacity: 0.8;
+    }
+
+    #drift-view .vs-compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    #drift-view .vs-player-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    #drift-view .vs-player-card.winner {
+      border-color: #facc15;
+      background: rgba(250, 204, 21, 0.1);
+    }
+
+    #drift-view .vs-player-name {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    #drift-view .vs-player-score {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    #drift-view .vs-player-meta {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    #drift-view .btn-close-modal {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.94rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+
+    #drift-view .btn-close-modal:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    #drift-view .key-hint {
+      margin-top: 10px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    #drift-view .coin-reward-banner {
+      background: rgba(250, 204, 21, 0.1);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+
+    #drift-view .coin-reward-formula {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #fde047;
+    }
+
+    #drift-view .coin-reward-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    #drift-view .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+
+    #drift-view .stat-box {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    #drift-view .stat-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 3px;
+    }
+
+    #drift-view .stat-val {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    #drift-view .stat-val.accent-1 { color: var(--accent-1); }
+    #drift-view .stat-val.accent-2 { color: var(--accent-2); }
+    #drift-view .stat-val.accent-gold { color: #facc15; }
+
+    #drift-view .submit-score-box {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+
+    #drift-view .submit-score-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    #drift-view .submit-score-label {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #7dd3fc;
+    }
+
+    #drift-view .submitted-badge {
+      display: none;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(74, 222, 128, 0.2);
+      border: 1px solid rgba(74, 222, 128, 0.55);
+      color: #4ade80;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    #drift-view .submitted-badge.visible {
+      display: inline-block;
+    }
+
+    #drift-view .submit-min-hint {
+      display: none;
+      margin-top: 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #fbbf24;
+    }
+
+    #drift-view .submit-min-hint.visible {
+      display: block;
+    }
+
+    #drift-view .submit-score-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    #drift-view .submit-name-input {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(0, 0, 0, 0.35);
+      color: #ffffff;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      outline: none;
+    }
+
+    #drift-view .submit-name-input:focus {
+      border-color: #38bdf8;
+    }
+
+    #drift-view .btn-submit-score {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      color: #081018;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+
+    #drift-view .btn-submit-score:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    #drift-view .btn-submit-score:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    #drift-view .shop-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+
+    #drift-view .shop-title {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    #drift-view .shop-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    #drift-view .shop-tab {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    #drift-view .shop-tab.active {
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.22), rgba(245, 158, 11, 0.16));
+      border-color: rgba(250, 204, 21, 0.65);
+      color: #fde047;
+    }
+
+    #drift-view .shop-section.hidden {
+      display: none;
+    }
+
+    #drift-view .trail-roller-box {
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    #drift-view .roller-odds {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    #drift-view .rarity-pill {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border: 1px solid currentColor;
+      background: rgba(0, 0, 0, 0.3);
+    }
+
+    #drift-view .rarity-common { color: #94a3b8; }
+    #drift-view .rarity-rare { color: #38bdf8; }
+    #drift-view .rarity-epic { color: #c084fc; }
+    #drift-view .rarity-legendary { color: #facc15; }
+    #drift-view .rarity-mythic { color: #ff4fd8; }
+
+    #drift-view .roller-viewport {
+      position: relative;
+      height: 82px;
+      border-radius: 12px;
+      background: rgba(8, 10, 16, 0.85);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    #drift-view .roller-pointer {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 3px;
+      transform: translateX(-50%);
+      background: #fde047;
+      box-shadow: 0 0 12px #facc15;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    #drift-view .roller-track {
+      display: flex;
+      align-items: center;
+      height: 100%;
+      gap: 8px;
+      padding: 0 8px;
+      will-change: transform;
+    }
+
+    #drift-view .roller-slot {
+      flex: 0 0 104px;
+      height: 64px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.05);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      text-align: center;
+    }
+
+    #drift-view .roller-slot-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      margin-bottom: 4px;
+    }
+
+    #drift-view .roller-slot-name {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #f8fafc;
+      line-height: 1.1;
+    }
+
+    #drift-view .roller-slot-rar {
+      font-size: 0.6rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    #drift-view .roller-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    #drift-view .btn-roll {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #c084fc, #ff4fd8, #facc15);
+      color: #0f0718;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(192, 132, 252, 0.3);
+      transition: transform 0.12s ease, filter 0.12s ease, opacity 0.12s ease;
+    }
+
+    #drift-view .btn-roll:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    #drift-view .btn-roll:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    #drift-view .roll-result {
+      min-height: 28px;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    #drift-view .trail-item.locked-trail {
+      opacity: 0.62;
+    }
+
+    #drift-view .trail-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    #drift-view .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    #drift-view .shop-item {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    #drift-view .shop-item.equipped {
+      border-color: #4ade80;
+      background: rgba(74, 222, 128, 0.08);
+    }
+
+    #drift-view .shop-preview {
+      width: 100%;
+      height: 84px;
+      border-radius: 10px;
+      display: block;
+      background: #111318;
+    }
+
+    #drift-view .shop-item-name {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.96rem;
+      font-weight: 700;
+    }
+
+    #drift-view .shop-item-desc {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      line-height: 1.3;
+      min-height: 30px;
+    }
+
+    #drift-view .shop-action-btn {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: none;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: filter 0.14s ease, transform 0.12s ease;
+    }
+
+    #drift-view .shop-action-btn.buy {
+      background: linear-gradient(135deg, #facc15, #f59e0b);
+      color: #1c1502;
+    }
+
+    #drift-view .shop-action-btn.equip {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+    }
+
+    #drift-view .shop-action-btn.equipped {
+      background: rgba(74, 222, 128, 0.22);
+      color: #4ade80;
+      cursor: default;
+    }
+
+    #drift-view .shop-action-btn.locked {
+      background: rgba(255, 255, 255, 0.06);
+      color: #64748b;
+      cursor: not-allowed;
+    }
+
+    #drift-view .lb-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    #drift-view .lb-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    #drift-view .lb-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    #drift-view .lb-tab {
+      padding: 8px 6px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    #drift-view .lb-tab.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    #drift-view .lb-table-wrap {
+      flex: 1;
+      min-height: 220px;
+      max-height: 46vh;
+      overflow-y: auto;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(0, 0, 0, 0.25);
+      margin-bottom: 10px;
+    }
+
+    #drift-view .lb-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      text-align: left;
+    }
+
+    #drift-view .lb-table th {
+      position: sticky;
+      top: 0;
+      background: #161920;
+      padding: 9px 8px;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      z-index: 2;
+    }
+
+    #drift-view .lb-table td {
+      padding: 8px 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      color: #e2e8f0;
+    }
+
+    #drift-view .lb-table tr.is-player {
+      background: rgba(56, 189, 248, 0.16);
+    }
+
+    #drift-view .lb-table tr.is-player td {
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    #drift-view .lb-empty {
+      padding: 40px 18px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    #drift-view .lb-below-banner {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1.5px solid rgba(56, 189, 248, 0.55);
+      margin-bottom: 10px;
+      text-align: left;
+    }
+
+    #drift-view .lb-below-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    #drift-view .lb-below-title {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #7dd3fc;
+    }
+
+    #drift-view .lb-below-gap {
+      font-size: 0.76rem;
+      color: #fde047;
+      font-weight: 600;
+    }
+
+    #drift-view .lb-below-stats {
+      font-size: 0.8rem;
+      color: #e2e8f0;
+    }
+
+    @media (max-width: 520px) {
+      #drift-view #hud {
+        padding: 10px 10px;
+      }
+      #drift-view .hud-group {
+        padding: 6px 10px;
+      }
+      #drift-view .hud-score {
+        font-size: 1.35rem;
+      }
+      #drift-view .hud-coin-pill {
+        padding: 6px 10px;
+        font-size: 0.8rem;
+      }
+      #drift-view .btn-drift-lobby {
+        height: 36px;
+        padding: 0 9px;
+        font-size: 0.68rem;
+      }
+      #drift-view #mute-btn {
+        width: 36px;
+        height: 36px;
+      }
+    }
+
     /* Respect user's reduced motion preference */
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
@@ -552,17 +1955,20 @@
       <!-- Responsive Game Grid -->
       <section aria-label="Games list" class="grid grid-cols-1 sm:grid-cols-2 gap-6">
 
-        <!-- Active Game Card: DRIFT -->
-        <!-- To add a new game later, copy this entire <a> block and update the href, title, and description -->
-        <a
-          href="games/drift.html"
-          class="arcade-card reveal-item group flex flex-col justify-between rounded-2xl border border-borderwarm bg-cardbg hover:bg-white hover:border-[#4f46e5]/40 p-6 sm:p-7 min-h-[210px]"
+        <!-- Active Game Card: DRIFT (built right into this page!) -->
+        <button
+          id="open-drift-btn"
+          type="button"
+          class="arcade-card reveal-item group flex flex-col justify-between text-left w-full cursor-pointer rounded-2xl border border-borderwarm bg-cardbg hover:bg-white hover:border-[#4f46e5]/40 p-6 sm:p-7 min-h-[210px]"
           style="transition-delay: 220ms;"
         >
           <div>
             <div class="flex items-center justify-between gap-4 mb-4">
               <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-ink text-cream group-hover:bg-gradient-to-r group-hover:from-[#2563eb] group-hover:to-[#7c3aed] transition-all">
                 Play Now &rarr;
+              </span>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                Built-in
               </span>
             </div>
             <h3 class="text-xl sm:text-2xl font-bold tracking-[-0.02em] text-ink mb-2">
@@ -573,9 +1979,9 @@
             </p>
           </div>
           <div class="mt-6 pt-4 border-t border-borderwarm/60 text-xs font-medium text-muted">
-            Arcade &bull; Solo &amp; 1v1
+            Arcade &bull; Solo &amp; 1v1 &bull; Play Instantly
           </div>
-        </a>
+        </button>
 
         <!-- Active Game Card: Rivillion (built right into this page!) -->
         <button
@@ -1100,6 +2506,332 @@
         <button id="btn-got-it" type="button" class="btn-play-rivals w-full py-3 font-pixel text-xs uppercase cursor-pointer">
           GOT IT!
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       3B. EMBEDDED GAME OVERLAY: DRIFT (BUILT-IN SOLO & 1V1 ARCADE)
+       ======================================================================== -->
+  <div
+    id="drift-view"
+    class="hidden fixed inset-0 z-[60] overflow-hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-label="DRIFT — Endless Arcade Drift Game"
+  >
+    <!-- Main Game Canvas -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Split-Screen Steering Glow -->
+    <div id="highlight-left" class="touch-highlight"></div>
+    <div id="highlight-right" class="touch-highlight"></div>
+
+    <!-- 1v1 Live Score & 60s Countdown HUD -->
+    <div id="vs-hud">
+      <div class="vs-hud-side you">
+        <div id="vs-hud-you-name" class="vs-hud-name">YOU</div>
+        <div id="vs-hud-you-score" class="vs-hud-score you">0</div>
+      </div>
+      <div id="vs-hud-timer" class="vs-hud-timer">60</div>
+      <div class="vs-hud-side opp">
+        <div id="vs-hud-opp-name" class="vs-hud-name">RIVAL</div>
+        <div id="vs-hud-opp-score" class="vs-hud-score opp">0</div>
+      </div>
+    </div>
+
+    <!-- HUD -->
+    <div id="hud">
+      <div class="hud-group">
+        <div class="hud-label">SCORE</div>
+        <div id="hud-score" class="hud-score">0</div>
+        <div class="hud-meta-row">
+          <div id="hud-best">BEST: 0</div>
+          <div id="hud-time">TIME: 00:00</div>
+        </div>
+      </div>
+
+      <div id="combo-container">
+        <div id="combo-value">x2 COMBO</div>
+        <div class="combo-bar-bg">
+          <div id="combo-bar-fill"></div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="hud-coin-pill">
+          <span class="coin-icon">$</span>
+          <span id="hud-coins">0</span>
+        </div>
+        <button id="drift-lobby-btn" type="button" class="btn-drift-lobby" title="Back to orbtl.vip Lobby">
+          <span>&lt;</span>
+          <span>LOBBY</span>
+        </button>
+        <button id="mute-btn" type="button" title="Toggle Sound" aria-label="Toggle Sound">
+          <svg id="mute-icon-on" viewBox="0 0 24 24">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="mute-icon-off" viewBox="0 0 24 24" style="display:none;">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Active Powerup Timers -->
+    <div id="powerup-hud"></div>
+
+    <!-- Title Overlay -->
+    <div id="start-overlay" class="overlay">
+      <div class="card">
+        <div style="margin-bottom: 10px;">
+          <span class="coin-pill"><span class="coin-icon">$</span> <span id="start-coins">0</span> COINS</span>
+        </div>
+        <h1 class="title">DRIFT</h1>
+        <p class="subtitle">Weave past relentless chasers for JUKE combos and bait them into smashing each other!</p>
+
+        <div class="controls-hint">
+          <div class="zone-box left">
+            <div class="zone-icon">&#8634;</div>
+            <div class="zone-text">HOLD LEFT SIDE</div>
+            <div class="zone-sub">Drift Left</div>
+          </div>
+          <div class="zone-box right">
+            <div class="zone-icon">&#8635;</div>
+            <div class="zone-text">HOLD RIGHT SIDE</div>
+            <div class="zone-sub">Drift Right</div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button id="start-btn" type="button" class="btn-primary">START</button>
+          <button id="start-shop-btn" type="button" class="btn-shop">&#9733; SHOP</button>
+        </div>
+        <div class="btn-row-secondary">
+          <button id="start-lb-btn" type="button" class="btn-leaderboard">&#127942; LEADERBOARD</button>
+          <button id="start-vs-btn" type="button" class="btn-versus">&#9876;&#65039; 1V1 BATTLE</button>
+        </div>
+        <div class="key-hint">Desktop: Hold Left/Right Mouse or A/D / Arrow Keys</div>
+        <button id="drift-start-lobby-btn" type="button" class="btn-return-link">&larr; Back to orbtl.vip Lobby</button>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="gameover-overlay" class="overlay hidden">
+      <div class="card">
+        <div style="margin-bottom: 10px;">
+          <span class="coin-pill"><span class="coin-icon">$</span> <span id="go-total-coins">0</span> TOTAL COINS</span>
+        </div>
+        <h1 class="title" style="background: linear-gradient(135deg, #ff3366, #facc15); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">WRECKED!</h1>
+
+        <div class="coin-reward-banner">
+          <div id="go-coin-formula" class="coin-reward-formula">Score: 0 &rarr; +0 Coins!</div>
+          <div class="coin-reward-sub">1 Coin earned per 10 Points</div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">Final Score</div>
+            <div id="go-score" class="stat-val accent-1">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Survival Time</div>
+            <div id="go-time" class="stat-val accent-gold">00:00</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Total Jukes</div>
+            <div id="go-jukes" class="stat-val">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Total Smashes</div>
+            <div id="go-smashes" class="stat-val accent-2">0</div>
+          </div>
+        </div>
+
+        <div class="submit-score-box">
+          <div class="submit-score-header">
+            <span class="submit-score-label">Submit Run to Leaderboard</span>
+            <span id="submitted-badge" class="submitted-badge">Submitted!</span>
+          </div>
+          <div class="submit-score-row">
+            <input id="submit-name-input" class="submit-name-input" type="text" maxlength="16" placeholder="Your Driver Name" />
+            <button id="submit-score-btn" type="button" class="btn-submit-score">SUBMIT SCORE</button>
+          </div>
+          <div id="submit-min-hint" class="submit-min-hint"></div>
+        </div>
+
+        <div class="btn-row">
+          <button id="restart-btn" type="button" class="btn-primary">PLAY AGAIN</button>
+          <button id="go-shop-btn" type="button" class="btn-shop">&#9733; SHOP</button>
+        </div>
+        <div class="btn-row-secondary">
+          <button id="go-lb-btn" type="button" class="btn-leaderboard">&#127942; LEADERBOARD</button>
+          <button id="go-vs-btn" type="button" class="btn-versus">&#9876;&#65039; 1V1 BATTLE</button>
+        </div>
+        <button id="drift-go-lobby-btn" type="button" class="btn-return-link">&larr; Back to orbtl.vip Lobby</button>
+      </div>
+    </div>
+
+    <!-- Style Shop Modal -->
+    <div id="shop-overlay" class="overlay hidden">
+      <div class="card card-shop">
+        <div class="shop-header">
+          <h2 class="shop-title">SHOP</h2>
+          <span class="coin-pill"><span class="coin-icon">$</span> <span id="shop-coins">0</span></span>
+        </div>
+
+        <div class="shop-tabs">
+          <button id="shop-tab-packs" type="button" class="shop-tab active">&#9733; STYLE PACKS</button>
+          <button id="shop-tab-trails" type="button" class="shop-tab">&#10024; TRAIL ROLLS</button>
+        </div>
+
+        <div id="shop-packs-section" class="shop-section">
+          <div id="shop-grid" class="shop-grid"></div>
+        </div>
+
+        <div id="shop-trails-section" class="shop-section hidden">
+          <div class="trail-roller-box">
+            <div class="roller-odds">
+              <span class="rarity-pill rarity-common">Common 52%</span>
+              <span class="rarity-pill rarity-rare">Rare 28%</span>
+              <span class="rarity-pill rarity-epic">Epic 14%</span>
+              <span class="rarity-pill rarity-legendary">Legendary 5%</span>
+              <span class="rarity-pill rarity-mythic">Mythic 1%</span>
+            </div>
+
+            <div class="roller-viewport">
+              <div class="roller-pointer"></div>
+              <div id="roller-track" class="roller-track"></div>
+            </div>
+
+            <div class="roller-controls">
+              <button id="roll-trail-btn" type="button" class="btn-roll">&#127922; ROLL TRAIL &mdash; 200 COINS</button>
+              <div id="roll-result" class="roll-result">Spin to unlock custom particle trails! Duplicates refund Coins.</div>
+            </div>
+          </div>
+
+          <div id="trails-grid" class="shop-grid"></div>
+        </div>
+
+        <button id="close-shop-btn" type="button" class="btn-close-modal">BACK</button>
+      </div>
+    </div>
+
+    <!-- Submitted-Score Leaderboard Modal -->
+    <div id="leaderboard-overlay" class="overlay hidden">
+      <div class="card card-leaderboard">
+        <div class="lb-header">
+          <h2 class="shop-title">TOP 100 LEADERBOARD</h2>
+          <div id="lb-status-pill" class="lb-status-pill">Local Scores</div>
+        </div>
+
+        <div class="lb-tabs">
+          <button type="button" class="lb-tab active" data-sort="score">Highest Score</button>
+          <button type="button" class="lb-tab" data-sort="coins">Most Coins</button>
+          <button type="button" class="lb-tab" data-sort="time">Best Time</button>
+        </div>
+
+        <div class="lb-table-wrap">
+          <table class="lb-table">
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Driver</th>
+                <th>Score</th>
+                <th>Coins</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody id="lb-tbody"></tbody>
+          </table>
+        </div>
+
+        <div id="lb-below-banner" class="lb-below-banner" style="display:none;">
+          <div class="lb-below-top">
+            <span id="lb-below-rank" class="lb-below-title">YOUR RANK: #--</span>
+            <span id="lb-below-gap" class="lb-below-gap"></span>
+          </div>
+          <div id="lb-below-stats" class="lb-below-stats"></div>
+        </div>
+
+        <button id="close-lb-btn" type="button" class="btn-close-modal">BACK</button>
+      </div>
+    </div>
+
+    <!-- 1v1 Battle Lobby Modal -->
+    <div id="versus-overlay" class="overlay hidden">
+      <div class="card">
+        <h2 class="title" style="font-size: 2rem;">1V1 BATTLE</h2>
+        <p class="subtitle" style="margin-bottom: 10px;">Two separate arenas. <strong>60 seconds</strong> on the clock. Highest score wins!</p>
+        <div id="vs-transport-pill" class="vs-transport-pill">Checking Connection...</div>
+
+        <div class="vs-box">
+          <div class="vs-box-title">Your Driver Name</div>
+          <input id="vs-name-input" class="submit-name-input" style="width:100%;" type="text" maxlength="16" placeholder="Your Driver Name" />
+        </div>
+
+        <div class="vs-box">
+          <div class="vs-box-title">1. Host a Room</div>
+          <button id="vs-create-btn" type="button" class="btn-primary" style="width:100%; padding:11px;">CREATE ROOM CODE</button>
+          <div id="vs-host-code-area" style="display:none;">
+            <div class="vs-code-row">
+              <div id="vs-code-display" class="vs-code-display">----</div>
+              <button id="vs-copy-btn" type="button" class="btn-submit-score" style="padding:12px 14px;" disabled>COPY</button>
+            </div>
+            <button id="vs-start-match-btn" type="button" class="btn-primary" style="width:100%; margin-top:10px; display:none;">START 60s MATCH</button>
+          </div>
+        </div>
+
+        <div class="vs-box">
+          <div class="vs-box-title">2. Join a Friend's Room</div>
+          <div class="submit-score-row">
+            <input id="vs-join-input" class="submit-name-input" type="text" maxlength="4" placeholder="4-LETTER CODE" style="text-transform:uppercase; letter-spacing:0.14em; text-align:center;" />
+            <button id="vs-join-btn" type="button" class="btn-submit-score">JOIN</button>
+          </div>
+        </div>
+
+        <div id="vs-lobby-status" class="vs-status">Create a room or enter your friend's code.</div>
+        <div id="vs-uid-note" class="vs-uid-note"></div>
+        <button id="close-vs-btn" type="button" class="btn-close-modal" style="margin-top:10px;">BACK</button>
+      </div>
+    </div>
+
+    <!-- 1v1 Match Result Overlay -->
+    <div id="vs-result-overlay" class="overlay hidden">
+      <div class="card">
+        <div style="margin-bottom: 8px;">
+          <span class="coin-pill"><span class="coin-icon">$</span> <span id="vs-res-total-coins">0</span> TOTAL COINS</span>
+        </div>
+        <h1 id="vs-res-title" class="title">YOU WIN!</h1>
+
+        <div class="coin-reward-banner">
+          <div id="vs-res-coins" class="coin-reward-formula">+0 Coins Earned!</div>
+          <div id="vs-res-coins-sub" class="coin-reward-sub">1 Coin per 10 Points (+50 Win Bonus)</div>
+        </div>
+
+        <div class="vs-compare-grid">
+          <div id="vs-card-you" class="vs-player-card">
+            <div id="vs-res-you-name" class="vs-player-name">YOU</div>
+            <div id="vs-res-you-score" class="vs-player-score">0</div>
+            <div id="vs-res-you-meta" class="vs-player-meta">Jukes: 0 &bull; Smashes: 0<br>Wrecks: 0</div>
+          </div>
+          <div id="vs-card-opp" class="vs-player-card">
+            <div id="vs-res-opp-name" class="vs-player-name">RIVAL</div>
+            <div id="vs-res-opp-score" class="vs-player-score">0</div>
+            <div id="vs-res-opp-meta" class="vs-player-meta">Jukes: 0 &bull; Smashes: 0<br>Wrecks: 0</div>
+          </div>
+        </div>
+
+        <div id="vs-res-status" class="vs-status" style="margin-bottom:10px;"></div>
+
+        <div class="btn-row">
+          <button id="vs-rematch-btn" type="button" class="btn-primary">REMATCH</button>
+          <button id="vs-leave-btn" type="button" class="btn-close-modal">LEAVE 1V1</button>
+        </div>
       </div>
     </div>
   </div>
@@ -2326,6 +4058,3354 @@
         resizeFx();
         updateHomeStats();
         requestAnimationFrame(fxLoop);
+      });
+    })();
+  </script>
+
+  <!-- ========================================================================
+       6. EMBEDDED DRIFT GAME LOGIC, SHOP, TRAILS & FIXED 1V1 MULTIPLAYER
+       ======================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Safe roundRect polyfill for older browsers
+      if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+        CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+          const rad = Math.min(Number(r) || 0, Math.abs(w) / 2, Math.abs(h) / 2);
+          this.beginPath();
+          this.moveTo(x + rad, y);
+          this.arcTo(x + w, y, x + w, y + h, rad);
+          this.arcTo(x + w, y + h, x, y + h, rad);
+          this.arcTo(x, y + h, x, y, rad);
+          this.arcTo(x, y, x + w, y, rad);
+          this.closePath();
+          return this;
+        };
+      }
+
+      // ======================================================================
+      // 1. SAFE STORAGE HELPER
+      // ======================================================================
+      const memStore = {};
+      const safeStorage = {
+        getItem: function (key) {
+          try {
+            return window.localStorage.getItem(key);
+          } catch (e) {
+            return Object.prototype.hasOwnProperty.call(memStore, key) ? memStore[key] : null;
+          }
+        },
+        setItem: function (key, val) {
+          try {
+            window.localStorage.setItem(key, val);
+          } catch (e) {
+            memStore[key] = String(val);
+          }
+        }
+      };
+
+      // ======================================================================
+      // 2. SYNTHESIZED WEB AUDIO SOUND ENGINE
+      // ======================================================================
+      class SoundEngine {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
+          this.screechGain = null;
+          this.screechFilter = null;
+        }
+
+        init() {
+          try {
+            if (!this.ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (!AudioCtx) return;
+              this.ctx = new AudioCtx();
+              this._setupScreech();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+              this.ctx.resume().catch(function () {});
+            }
+          } catch (e) {}
+        }
+
+        _setupScreech() {
+          try {
+            const sampleRate = this.ctx.sampleRate;
+            const buffer = this.ctx.createBuffer(1, sampleRate * 1.5, sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < data.length; i++) {
+              data[i] = Math.random() * 2 - 1;
+            }
+            const noise = this.ctx.createBufferSource();
+            noise.buffer = buffer;
+            noise.loop = true;
+
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.value = 1450;
+            filter.Q.value = 5.5;
+
+            const gain = this.ctx.createGain();
+            gain.gain.value = 0;
+
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.ctx.destination);
+            noise.start();
+
+            this.screechFilter = filter;
+            this.screechGain = gain;
+          } catch (e) {}
+        }
+
+        setMuted(m) {
+          this.muted = m;
+          if (m && this.screechGain && this.ctx) {
+            try {
+              this.screechGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.03);
+            } catch (e) {}
+          }
+        }
+
+        updateScreech(intensity) {
+          if (!this.ctx || !this.screechGain || !this.screechFilter) return;
+          try {
+            const now = this.ctx.currentTime;
+            const target = this.muted ? 0 : Math.min(0.09, Math.max(0, intensity) * 0.09);
+            this.screechGain.gain.setTargetAtTime(target, now, 0.04);
+            this.screechFilter.frequency.setTargetAtTime(1200 + intensity * 650, now, 0.05);
+          } catch (e) {}
+        }
+
+        playTone(freq, dur, type, vol, endFreq) {
+          if (this.muted || !this.ctx) return;
+          try {
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type || 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            if (endFreq) {
+              osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + dur);
+            }
+            gain.gain.setValueAtTime(vol || 0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + dur);
+          } catch (e) {}
+        }
+
+        playJuke(comboCount) {
+          const base = 520 + Math.min(comboCount, 10) * 65;
+          this.playTone(base, 0.12, 'triangle', 0.14, base * 1.35);
+        }
+
+        playExplosion(isPlayer) {
+          if (this.muted || !this.ctx) return;
+          try {
+            const dur = isPlayer ? 0.55 : 0.36;
+            this.playTone(isPlayer ? 130 : 165, dur, 'sawtooth', isPlayer ? 0.22 : 0.16, 28);
+            const now = this.ctx.currentTime;
+            const len = Math.floor(this.ctx.sampleRate * dur);
+            const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) {
+              data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+            }
+            const src = this.ctx.createBufferSource();
+            src.buffer = buf;
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(isPlayer ? 700 : 950, now);
+            filter.frequency.exponentialRampToValueAtTime(90, now + dur);
+            const gain = this.ctx.createGain();
+            gain.gain.setValueAtTime(isPlayer ? 0.24 : 0.17, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+            src.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.ctx.destination);
+            src.start(now);
+          } catch (e) {}
+        }
+
+        playCoinTick() {
+          this.playTone(980, 0.055, 'sine', 0.07, 1320);
+        }
+
+        playPurchase() {
+          this.playTone(523.25, 0.1, 'triangle', 0.12, 659.25);
+          setTimeout(() => this.playTone(659.25, 0.14, 'triangle', 0.12, 1046.5), 90);
+        }
+
+        playEquip() {
+          this.playTone(440, 0.08, 'sine', 0.1, 660);
+        }
+
+        playRollTick() {
+          this.playTone(620, 0.03, 'square', 0.04, 480);
+        }
+
+        playPowerup() {
+          this.playTone(587.33, 0.09, 'triangle', 0.14, 880);
+          setTimeout(() => this.playTone(880, 0.15, 'sine', 0.14, 1318.5), 80);
+        }
+
+        playVipSpawn() {
+          this.playTone(659.25, 0.1, 'triangle', 0.14, 987.77);
+          setTimeout(() => this.playTone(987.77, 0.12, 'triangle', 0.14, 1318.5), 95);
+          setTimeout(() => this.playTone(1318.5, 0.22, 'sine', 0.15, 1975.5), 195);
+        }
+
+        playRarityWin(rarity) {
+          if (rarity === 'mythic') {
+            this.playTone(523.25, 0.12, 'triangle', 0.14, 783.99);
+            setTimeout(() => this.playTone(783.99, 0.14, 'triangle', 0.14, 1046.5), 110);
+            setTimeout(() => this.playTone(1046.5, 0.28, 'sine', 0.16, 1567.98), 230);
+          } else if (rarity === 'legendary') {
+            this.playTone(523.25, 0.1, 'triangle', 0.13, 659.25);
+            setTimeout(() => this.playTone(659.25, 0.12, 'triangle', 0.13, 1046.5), 100);
+            setTimeout(() => this.playTone(1046.5, 0.22, 'triangle', 0.14, 1318.5), 210);
+          } else if (rarity === 'epic') {
+            this.playTone(440, 0.1, 'triangle', 0.12, 659.25);
+            setTimeout(() => this.playTone(659.25, 0.16, 'triangle', 0.12, 880), 95);
+          } else {
+            this.playTone(520, 0.12, 'sine', 0.1, 740);
+          }
+        }
+      }
+
+      // ======================================================================
+      // 3. STYLE THEMES & PARTICLE TRAILS
+      // ======================================================================
+      const THEMES = {
+        none: {
+          id: 'none',
+          name: 'None (Stock)',
+          cost: 0,
+          desc: 'Plain asphalt, matte silver stock coupe, classic rubber tire tracks.',
+          bgPage: '#16181d',
+          roadColor: '#1e2128',
+          gridColor: 'rgba(255, 255, 255, 0.05)',
+          accent1: '#e2e8f0',
+          accent2: '#94a3b8',
+          cardBg: 'rgba(20, 23, 29, 0.94)',
+          cardBorder: 'rgba(255, 255, 255, 0.15)',
+          btnText: '#0f172a',
+          playerBody: '#cbd5e1',
+          playerTrim: '#475569',
+          playerGlow: '#94a3b8',
+          skidColor: 'rgba(10, 12, 15, 0.55)',
+          smokeColor: 'rgba(203, 213, 225, 0.5)',
+          shockwaveColor: '#facc15',
+          explosionColors: ['#f97316', '#facc15', '#ef4444', '#e2e8f0'],
+          particleShape: 'circle'
+        },
+        neon: {
+          id: 'neon',
+          name: 'Neon',
+          cost: 400,
+          desc: 'Cyber midnight grid, cyan/magenta racer, electric plasma trails.',
+          bgPage: '#070914',
+          roadColor: '#0b0e1e',
+          gridColor: 'rgba(0, 240, 255, 0.11)',
+          accent1: '#00f0ff',
+          accent2: '#ff2bd6',
+          cardBg: 'rgba(10, 14, 30, 0.94)',
+          cardBorder: 'rgba(0, 240, 255, 0.35)',
+          btnText: '#06101c',
+          playerBody: '#00f0ff',
+          playerTrim: '#ff2bd6',
+          playerGlow: '#00f0ff',
+          skidColor: 'rgba(0, 240, 255, 0.42)',
+          smokeColor: 'rgba(255, 43, 214, 0.55)',
+          shockwaveColor: '#00f0ff',
+          explosionColors: ['#00f0ff', '#ff2bd6', '#facc15', '#ffffff'],
+          particleShape: 'spark'
+        },
+        kawaii: {
+          id: 'kawaii',
+          name: 'Kawaii',
+          cost: 950,
+          desc: 'Pastel lavender track, cat-ear pink coupe, heart & star drift puffs.',
+          bgPage: '#21162b',
+          roadColor: '#2d1f3a',
+          gridColor: 'rgba(255, 182, 225, 0.14)',
+          accent1: '#ff99cc',
+          accent2: '#7ef9d4',
+          cardBg: 'rgba(40, 26, 54, 0.95)',
+          cardBorder: 'rgba(255, 153, 204, 0.42)',
+          btnText: '#2c0f22',
+          playerBody: '#ff99cc',
+          playerTrim: '#7ef9d4',
+          playerGlow: '#ffb3d9',
+          skidColor: 'rgba(255, 153, 204, 0.45)',
+          smokeColor: 'rgba(126, 249, 212, 0.65)',
+          shockwaveColor: '#ff99cc',
+          explosionColors: ['#ff99cc', '#7ef9d4', '#fde047', '#ffffff'],
+          particleShape: 'heart'
+        },
+        gothic: {
+          id: 'gothic',
+          name: 'Gothic',
+          cost: 2000,
+          desc: 'Obsidian violet road, winged crimson interceptor, shadow-flame trails.',
+          bgPage: '#0d0712',
+          roadColor: '#130b1b',
+          gridColor: 'rgba(168, 85, 247, 0.12)',
+          accent1: '#e11d48',
+          accent2: '#a855f7',
+          cardBg: 'rgba(19, 11, 27, 0.95)',
+          cardBorder: 'rgba(225, 29, 72, 0.42)',
+          btnText: '#fff1f2',
+          playerBody: '#1e1b24',
+          playerTrim: '#e11d48',
+          playerGlow: '#e11d48',
+          skidColor: 'rgba(225, 29, 72, 0.48)',
+          smokeColor: 'rgba(168, 85, 247, 0.55)',
+          shockwaveColor: '#e11d48',
+          explosionColors: ['#e11d48', '#a855f7', '#fb7185', '#f43f5e'],
+          particleShape: 'diamond'
+        },
+        solargold: {
+          id: 'solargold',
+          name: 'Solar Gold',
+          cost: 4500,
+          desc: 'Midnight luxury track, gleaming gold hypercar, starburst sparks.',
+          bgPage: '#120e07',
+          roadColor: '#1a150b',
+          gridColor: 'rgba(250, 204, 21, 0.12)',
+          accent1: '#fde047',
+          accent2: '#f59e0b',
+          cardBg: 'rgba(26, 20, 10, 0.95)',
+          cardBorder: 'rgba(250, 204, 21, 0.45)',
+          btnText: '#1c1402',
+          playerBody: '#facc15',
+          playerTrim: '#ffffff',
+          playerGlow: '#fde047',
+          skidColor: 'rgba(250, 204, 21, 0.45)',
+          smokeColor: 'rgba(253, 224, 71, 0.55)',
+          shockwaveColor: '#fde047',
+          explosionColors: ['#fde047', '#f59e0b', '#ffffff', '#fb923c'],
+          particleShape: 'star'
+        }
+      };
+
+      const THEME_ORDER = ['none', 'neon', 'kawaii', 'gothic', 'solargold'];
+      const TRAIL_ROLL_COST = 200;
+
+      const RARITY_INFO = {
+        common:    { label: 'Common',    weight: 52, color: '#94a3b8', refund: 50 },
+        rare:      { label: 'Rare',      weight: 28, color: '#38bdf8', refund: 100 },
+        epic:      { label: 'Epic',      weight: 14, color: '#c084fc', refund: 250 },
+        legendary: { label: 'Legendary', weight: 5,  color: '#facc15', refund: 600 },
+        mythic:    { label: 'Mythic',    weight: 1,  color: '#ff4fd8', refund: 1500 }
+      };
+
+      const TRAILS = {
+        default:   { id: 'default',   name: 'Theme Default',     rarity: 'common',    rollable: false, desc: 'Uses the standard drift smoke from your equipped Style Pack.', colors: ['#cbd5e1'], shapes: ['circle'], sizeMin: 4, sizeMax: 8 },
+        dust:      { id: 'dust',      name: 'Asphalt Dust',      rarity: 'common',    rollable: true,  desc: 'Warm desert dust clouds kicked up behind your rear tires.', colors: ['#d6c7b2', '#a89984', '#e7dec8'], shapes: ['circle'], sizeMin: 5, sizeMax: 9 },
+        embers:    { id: 'embers',    name: 'Ember Sparks',      rarity: 'common',    rollable: true,  desc: 'Hot orange sparks flicking off your exhaust.', colors: ['#fb923c', '#f97316', '#fde047'], shapes: ['spark'], sizeMin: 3.5, sizeMax: 6.5 },
+        bubbles:   { id: 'bubbles',   name: 'Soap Bubbles',      rarity: 'common',    rollable: true,  desc: 'Floating iridescent bubbles popping in your wake.', colors: ['#7dd3fc', '#bae6fd', '#f0abfc'], shapes: ['bubble'], sizeMin: 4.5, sizeMax: 8.5 },
+        frost:     { id: 'frost',     name: 'Frost Shards',      rarity: 'rare',      rollable: true,  desc: 'Crystalline glacial diamonds trailing sub-zero mist.', colors: ['#38bdf8', '#e0f2fe', '#67e8f9'], shapes: ['diamond', 'spark'], sizeMin: 4, sizeMax: 8 },
+        volt:      { id: 'volt',      name: 'Volt Bolts',        rarity: 'rare',      rollable: true,  desc: 'Crackling high-voltage electric arcs.', colors: ['#00f0ff', '#fde047', '#ffffff'], shapes: ['spark'], sizeMin: 4.5, sizeMax: 8.5 },
+        sakura:    { id: 'sakura',    name: 'Sakura Petals',     rarity: 'rare',      rollable: true,  desc: 'Soft drifting cherry blossom petals.', colors: ['#fbcfe8', '#f9a8d4', '#f472b6'], shapes: ['petal', 'heart'], sizeMin: 5, sizeMax: 8.5 },
+        plasma:    { id: 'plasma',    name: 'Void Plasma',       rarity: 'epic',      rollable: true,  desc: 'Dark-matter violet orbs and glowing void shards.', colors: ['#a855f7', '#ec4899', '#6366f1'], shapes: ['diamond', 'ring'], sizeMin: 5, sizeMax: 9.5 },
+        inferno:   { id: 'inferno',   name: 'Hellfire Flames',   rarity: 'epic',      rollable: true,  desc: 'Blazing jet flames scorching the track behind you.', colors: ['#ef4444', '#f97316', '#facc15'], shapes: ['flame', 'spark'], sizeMin: 5.5, sizeMax: 10 },
+        pixel:     { id: 'pixel',     name: '8-Bit Pixels',      rarity: 'epic',      rollable: true,  desc: 'Retro arcade pixel blocks bursting in neon colors.', colors: ['#22d3ee', '#a3e635', '#f472b6', '#facc15'], shapes: ['pixel'], sizeMin: 5, sizeMax: 8.5 },
+        supernova: { id: 'supernova', name: 'Supernova Stars',   rarity: 'legendary', rollable: true,  desc: 'Radiant golden stars and dazzling solar flares.', colors: ['#fde047', '#f59e0b', '#ffffff'], shapes: ['star', 'spark'], sizeMin: 5.5, sizeMax: 10.5 },
+        rainbow:   { id: 'rainbow',   name: 'Prismatic Wave',    rarity: 'legendary', rollable: true,  desc: 'Full-spectrum shifting rainbow stream.', colors: ['#ef4444', '#f97316', '#facc15', '#4ade80', '#38bdf8', '#c084fc'], shapes: ['circle', 'star'], sizeMin: 5.5, sizeMax: 9.5, rainbow: true },
+        cosmic:    { id: 'cosmic',    name: 'Cosmic Singularity', rarity: 'mythic',   rollable: true,  desc: 'Ultra-rare celestial rings, holographic stars, and nebula stardust.', colors: ['#ff4fd8', '#00f0ff', '#fde047', '#a855f7', '#ffffff'], shapes: ['star', 'ring', 'diamond'], sizeMin: 6, sizeMax: 11.5, rainbow: true }
+      };
+
+      const TRAIL_ORDER = [
+        'default',
+        'dust', 'embers', 'bubbles',
+        'frost', 'volt', 'sakura',
+        'plasma', 'inferno', 'pixel',
+        'supernova', 'rainbow',
+        'cosmic'
+      ];
+
+      // ======================================================================
+      // 4. PROGRESS & LEADERBOARD STORAGE
+      // ======================================================================
+      const PROGRESS_KEY = 'drift_game_progress_v1';
+      const LOCAL_LB_KEY = 'drift_game_local_leaderboard_v1';
+
+      function loadProgress() {
+        const defaults = {
+          coins: 0,
+          bestScore: 0,
+          bestTime: 0,
+          unlocked: ['none'],
+          equipped: 'none',
+          unlockedTrails: ['default'],
+          equippedTrail: 'default',
+          playerName: 'Driver'
+        };
+        try {
+          const raw = safeStorage.getItem(PROGRESS_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            return {
+              coins: Number.isFinite(p.coins) ? Math.max(0, Math.floor(p.coins)) : 0,
+              bestScore: Number.isFinite(p.bestScore) ? Math.max(0, Math.floor(p.bestScore)) : 0,
+              bestTime: Number.isFinite(p.bestTime) ? Math.max(0, p.bestTime) : 0,
+              unlocked: Array.isArray(p.unlocked) && p.unlocked.includes('none') ? p.unlocked : ['none'],
+              equipped: THEMES[p.equipped] ? p.equipped : 'none',
+              unlockedTrails: Array.isArray(p.unlockedTrails) && p.unlockedTrails.includes('default') ? p.unlockedTrails : ['default'],
+              equippedTrail: TRAILS[p.equippedTrail] ? p.equippedTrail : 'default',
+              playerName: typeof p.playerName === 'string' && p.playerName.trim() ? p.playerName.trim().slice(0, 16) : 'Driver'
+            };
+          }
+        } catch (e) {}
+        return defaults;
+      }
+
+      function saveProgress() {
+        safeStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+      }
+
+      function loadLocalLeaderboard() {
+        try {
+          const raw = safeStorage.getItem(LOCAL_LB_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (e) {}
+        return [];
+      }
+
+      function saveLocalLeaderboard(entries) {
+        safeStorage.setItem(LOCAL_LB_KEY, JSON.stringify(entries.slice(0, 300)));
+      }
+
+      const progress = loadProgress();
+      let activeTheme = THEMES[progress.equipped] || THEMES.none;
+      let activeTrail = TRAILS[progress.equippedTrail] || TRAILS.default;
+      let activeShopTab = 'packs';
+      let isRollingTrail = false;
+
+      // ======================================================================
+      // 5. DOM REFERENCES & CORE STATE
+      // ======================================================================
+      const driftView = document.getElementById('drift-view');
+      const openDriftBtn = document.getElementById('open-drift-btn');
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const sound = new SoundEngine();
+
+      const hudScore = document.getElementById('hud-score');
+      const hudBest = document.getElementById('hud-best');
+      const hudTime = document.getElementById('hud-time');
+      const hudCoins = document.getElementById('hud-coins');
+      const comboContainer = document.getElementById('combo-container');
+      const comboValue = document.getElementById('combo-value');
+      const comboBarFill = document.getElementById('combo-bar-fill');
+      const highlightLeft = document.getElementById('highlight-left');
+      const highlightRight = document.getElementById('highlight-right');
+      const powerupHud = document.getElementById('powerup-hud');
+
+      const startOverlay = document.getElementById('start-overlay');
+      const gameoverOverlay = document.getElementById('gameover-overlay');
+      const shopOverlay = document.getElementById('shop-overlay');
+      const leaderboardOverlay = document.getElementById('leaderboard-overlay');
+      const versusOverlay = document.getElementById('versus-overlay');
+      const vsResultOverlay = document.getElementById('vs-result-overlay');
+      const vsHud = document.getElementById('vs-hud');
+
+      let isDriftOpen = false;
+      let driftRafId = null;
+      let vw = window.innerWidth;
+      let vh = window.innerHeight;
+      let gameState = 'START';
+      let modalReturnState = 'START';
+      let lastTime = 0;
+      let animTime = 0;
+
+      let score = 0;
+      let runTime = 0;
+      let combo = 1;
+      let comboTimer = 0;
+      const COMBO_DURATION = 3.2;
+      let totalJukes = 0;
+      let totalSmashes = 0;
+      let spawnTimer = 0;
+      let coinAnimFrame = null;
+
+      const MIN_SUBMIT_TIME = 15;
+      let lastRun = { score: 0, coins: 0, time: 0, submitted: false };
+
+      // ----------------------------------------------------------------------
+      // OPTIONAL: PASTE YOUR FREE FIREBASE WEB CONFIG BELOW FOR orbtl.vip
+      // (Firebase web configs are public project IDs — secure them with
+      // Firestore Rules in your Firebase Console!)
+      //
+      // Recommended Firestore Rules (paste into Firestore -> Rules):
+      //   rules_version = '2';
+      //   service cloud.firestore {
+      //     match /databases/{database}/documents {
+      //       match /artifacts/orbtl-drift/public/data/{col}/{docId} {
+      //         allow read, write: if request.auth != null
+      //           && (col == 'drift_rooms' || col == 'drift_leaderboard');
+      //       }
+      //     }
+      //   }
+      // ----------------------------------------------------------------------
+      const GITHUB_FIREBASE_CONFIG = null;
+      /*
+      const GITHUB_FIREBASE_CONFIG = {
+        apiKey: "YOUR_API_KEY",
+        authDomain: "YOUR_PROJECT.firebaseapp.com",
+        projectId: "YOUR_PROJECT_ID",
+        storageBucket: "YOUR_PROJECT.firebasestorage.app",
+        messagingSenderId: "YOUR_SENDER_ID",
+        appId: "YOUR_APP_ID"
+      };
+      */
+
+      // 1v1 Multiplayer State: Cloud Relay (Firestore primary) + PeerJS fallback
+      const VS_DURATION = 60;
+      const VS_PREFIX = 'orbtl-drift-v2-';
+      const PEER_CONFIG = {
+        host: '0.peerjs.com',
+        port: 443,
+        path: '/',
+        secure: true,
+        debug: 1,
+        config: {
+          iceCandidatePoolSize: 10,
+          iceServers: [
+            { urls: 'stun:stun.l.google.com:19302' },
+            { urls: 'stun:stun1.l.google.com:19302' },
+            { urls: 'stun:stun2.l.google.com:19302' },
+            { urls: 'stun:stun.cloudflare.com:3478' }
+          ]
+        }
+      };
+
+      let isVersusMode = false;
+      let vsTimeLeft = VS_DURATION;
+      let vsWrecks = 0;
+      let vsSyncTimer = 0;
+      let vsTransport = 'none'; // 'firebase' | 'peerjs' | 'none'
+      let vsRoomDocRef = null;
+      let vsRoomUnsub = null;
+      let vsOpponentJoined = false;
+      let vsLastSeenRoundId = 0;
+      let vsLastSyncedKey = '';
+      let vsPeer = null;
+      let vsConn = null;
+      let vsConnectTimeout = null;
+      let vsIsHost = false;
+      let vsRoomCode = '';
+      let vsLocalFinished = false;
+      let vsRemoteFinished = false;
+      let vsRewardGranted = false;
+      let vsOpponent = { name: 'Rival', score: 0, jukes: 0, smashes: 0, wrecks: 0 };
+
+      let leaderboardEntries = loadLocalLeaderboard();
+      let lbSortKey = 'score';
+      let fbDb = null;
+      let fbUser = null;
+      let fbReady = false;
+      let fbFs = null;
+      let fbAppId = 'orbtl-drift';
+      let fbCollectionRef = null;
+      let fbRoomsColRef = null;
+      let fbAddDoc = null;
+      let fbErrorMsg = '';
+
+      // Local fallback ID when Firebase cloud auth is unavailable
+      const localPlayerId = (function () {
+        let id = safeStorage.getItem('drift_local_uid');
+        if (!id) {
+          id = 'local_' + Math.random().toString(36).slice(2, 11);
+          safeStorage.setItem('drift_local_uid', id);
+        }
+        return id;
+      })();
+
+      // Steering Input State
+      const input = {
+        leftKey: false,
+        rightKey: false,
+        mouseLeft: false,
+        mouseRight: false,
+        touchLeft: false,
+        touchRight: false
+      };
+
+      // Player & Camera
+      const player = {
+        x: 0,
+        y: 0,
+        vx: 0,
+        vy: -300,
+        angle: -Math.PI / 2,
+        speed: 315,
+        turnRate: 3.35,
+        radius: 17,
+        steer: 0,
+        driftAmount: 0,
+        invulnTimer: 0
+      };
+
+      const camera = {
+        x: 0,
+        y: 0,
+        shake: 0
+      };
+
+      // World Entities
+      let enemies = [];
+      let cones = [];
+      let powerups = [];
+      let skidMarks = [];
+      let scorchMarks = [];
+      let particles = [];
+      let shockwaves = [];
+      let popups = [];
+
+      const POWERUP_DURATION = 10;
+      const POWERUP_DEFS = {
+        doubleScore: { type: 'doubleScore', label: '2x SCORE', short: '2x', color: '#facc15', glow: 'rgba(250, 204, 21, 0.55)' },
+        noDeath:     { type: 'noDeath',     label: 'NO DEATH', short: '🛡️', color: '#38bdf8', glow: 'rgba(56, 189, 248, 0.55)' },
+        doubleSpeed: { type: 'doubleSpeed', label: '2x SPEED', short: '⚡', color: '#4ade80', glow: 'rgba(74, 222, 128, 0.55)' }
+      };
+      const POWERUP_KEYS = ['doubleScore', 'noDeath', 'doubleSpeed'];
+      let activePowerups = { doubleScore: 0, noDeath: 0, doubleSpeed: 0 };
+
+      // ======================================================================
+      // 6. MATH & UI HELPERS
+      // ======================================================================
+      function clamp(v, min, max) { return v < min ? min : (v > max ? max : v); }
+      function randRange(min, max) { return min + Math.random() * (max - min); }
+      function distSq(x1, y1, x2, y2) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        return dx * dx + dy * dy;
+      }
+      function normalizeAngle(a) {
+        while (a > Math.PI) a -= Math.PI * 2;
+        while (a < -Math.PI) a += Math.PI * 2;
+        return a;
+      }
+      function formatTime(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
+      }
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        vw = window.innerWidth;
+        vh = window.innerHeight;
+        canvas.width = Math.floor(vw * dpr);
+        canvas.height = Math.floor(vh * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function applyTheme(themeId) {
+        activeTheme = THEMES[themeId] || THEMES.none;
+        driftView.style.setProperty('--bg-page', activeTheme.bgPage);
+        driftView.style.setProperty('--accent-1', activeTheme.accent1);
+        driftView.style.setProperty('--accent-2', activeTheme.accent2);
+        driftView.style.setProperty('--card-bg', activeTheme.cardBg);
+        driftView.style.setProperty('--card-border', activeTheme.cardBorder);
+        driftView.style.setProperty('--btn-text', activeTheme.btnText);
+      }
+
+      function updateCoinDisplays() {
+        const c = progress.coins.toLocaleString();
+        hudCoins.textContent = c;
+        document.getElementById('start-coins').textContent = c;
+        document.getElementById('go-total-coins').textContent = c;
+        document.getElementById('shop-coins').textContent = c;
+        document.getElementById('vs-res-total-coins').textContent = c;
+      }
+
+      function updateHUD() {
+        hudScore.textContent = Math.floor(score).toLocaleString();
+        hudBest.textContent = 'BEST: ' + Math.max(progress.bestScore, Math.floor(score)).toLocaleString();
+        hudTime.textContent = 'TIME: ' + formatTime(runTime);
+
+        if (combo > 1 && comboTimer > 0) {
+          comboContainer.classList.add('visible');
+          comboValue.textContent = 'x' + combo + ' COMBO';
+          comboBarFill.style.width = clamp((comboTimer / COMBO_DURATION) * 100, 0, 100) + '%';
+        } else {
+          comboContainer.classList.remove('visible');
+        }
+
+        let puHtml = '';
+        if (gameState === 'PLAYING') {
+          for (let i = 0; i < POWERUP_KEYS.length; i++) {
+            const key = POWERUP_KEYS[i];
+            const t = activePowerups[key];
+            if (t > 0) {
+              const def = POWERUP_DEFS[key];
+              const pct = clamp((t / POWERUP_DURATION) * 100, 0, 100);
+              puHtml +=
+                '<div class="pu-pill" style="border-color:' + def.color + ';">' +
+                  '<div class="pu-pill-top" style="color:' + def.color + ';">' +
+                    '<span>' + def.short + ' ' + def.label + '</span>' +
+                    '<span>' + t.toFixed(1) + 's</span>' +
+                  '</div>' +
+                  '<div class="pu-bar-bg">' +
+                    '<div class="pu-bar-fill" style="width:' + pct + '%; background:' + def.color + ';"></div>' +
+                  '</div>' +
+                '</div>';
+            }
+          }
+        }
+        powerupHud.innerHTML = puHtml;
+      }
+
+      function getSteerDirection() {
+        const left = input.leftKey || input.mouseLeft || input.touchLeft;
+        const right = input.rightKey || input.mouseRight || input.touchRight;
+        if (left && !right) return -1;
+        if (right && !left) return 1;
+        return 0;
+      }
+
+      function updateEdgeHighlights() {
+        if (gameState !== 'PLAYING' || !isDriftOpen) {
+          highlightLeft.classList.remove('active');
+          highlightRight.classList.remove('active');
+          return;
+        }
+        const dir = getSteerDirection();
+        highlightLeft.classList.toggle('active', dir < 0);
+        highlightRight.classList.toggle('active', dir > 0);
+      }
+
+      // ======================================================================
+      // 7. WORLD SPAWNERS & EFFECTS
+      // ======================================================================
+      function spawnInitialCones() {
+        cones = [];
+        for (let i = 0; i < 24; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const dist = randRange(160, 720);
+          cones.push({
+            x: player.x + Math.cos(ang) * dist,
+            y: player.y + Math.sin(ang) * dist,
+            vx: 0,
+            vy: 0,
+            rot: 0,
+            vrot: 0,
+            knocked: false
+          });
+        }
+      }
+
+      function createPowerup(minDist, maxDist) {
+        const ang = Math.random() * Math.PI * 2;
+        const dist = randRange(minDist, maxDist);
+        const type = POWERUP_KEYS[Math.floor(Math.random() * POWERUP_KEYS.length)];
+        return {
+          x: player.x + Math.cos(ang) * dist,
+          y: player.y + Math.sin(ang) * dist,
+          type: type,
+          radius: 20,
+          bobPhase: Math.random() * Math.PI * 2
+        };
+      }
+
+      function spawnInitialPowerups() {
+        powerups = [];
+        for (let i = 0; i < 6; i++) {
+          powerups.push(createPowerup(320, 1150));
+        }
+      }
+
+      function spawnEnemy() {
+        const spawnDist = Math.max(vw, vh) * 0.62 + 120;
+        const ang = Math.random() * Math.PI * 2;
+        const isVip = Math.random() < 0.01;
+        const isPolice = !isVip && Math.random() < 0.55;
+        const difficulty = Math.min(1, runTime / 75);
+
+        enemies.push({
+          x: player.x + Math.cos(ang) * spawnDist,
+          y: player.y + Math.sin(ang) * spawnDist,
+          vx: 0,
+          vy: 0,
+          angle: ang + Math.PI,
+          speed: (isVip ? 298 : (isPolice ? 268 : 292)) + difficulty * 48 + randRange(-10, 14),
+          turnRate: (isVip ? 2.55 : (isPolice ? 2.45 : 2.15)) + difficulty * 0.45,
+          radius: isVip ? 18 : 17,
+          type: isVip ? 'vip' : (isPolice ? 'police' : 'racer'),
+          isVip: isVip,
+          color: isVip ? '#facc15' : (isPolice ? '#1e293b' : (Math.random() < 0.5 ? '#ef4444' : '#f97316')),
+          jukeCooldown: 0,
+          dead: false
+        });
+
+        if (isVip && gameState === 'PLAYING') {
+          sound.playVipSpawn();
+          addPopup(player.x, player.y - 44, '★ VIP GOLDEN CAR (50x PTS)! ★', '#fde047', 1.32);
+        }
+      }
+
+      function incrementCombo() {
+        combo = Math.min(12, combo + 1);
+        comboTimer = COMBO_DURATION;
+      }
+
+      function addPopup(x, y, text, color, scale) {
+        popups.push({ x: x, y: y, text: text, color: color || '#ffffff', scale: scale || 1, life: 0.95, maxLife: 0.95 });
+      }
+
+      function triggerJukeSparks(x, y) {
+        for (let i = 0; i < 14; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = randRange(70, 210);
+          particles.push({
+            x: x,
+            y: y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            size: randRange(2.5, 5.5),
+            color: i % 2 === 0 ? activeTheme.accent1 : '#ffffff',
+            shape: activeTheme.particleShape,
+            rot: Math.random() * Math.PI * 2,
+            life: randRange(0.22, 0.48),
+            maxLife: 0.48,
+            drag: 0.92
+          });
+        }
+      }
+
+      function triggerExplosion(x, y, isPlayer) {
+        sound.playExplosion(isPlayer);
+        camera.shake = Math.max(camera.shake, isPlayer ? 22 : 13);
+
+        scorchMarks.push({ x: x, y: y, radius: isPlayer ? 46 : 36, alpha: 0.7 });
+        if (scorchMarks.length > 36) scorchMarks.shift();
+
+        shockwaves.push({
+          x: x,
+          y: y,
+          radius: 10,
+          maxRadius: isPlayer ? 150 : 115,
+          color: isPlayer ? activeTheme.playerGlow : activeTheme.shockwaveColor,
+          life: 1.0
+        });
+
+        const count = isPlayer ? 44 : 30;
+        const colors = activeTheme.explosionColors;
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = randRange(65, isPlayer ? 360 : 280);
+          particles.push({
+            x: x,
+            y: y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            size: randRange(3.5, 8.5),
+            color: colors[Math.floor(Math.random() * colors.length)],
+            shape: Math.random() < 0.6 ? activeTheme.particleShape : 'circle',
+            rot: Math.random() * Math.PI * 2,
+            life: randRange(0.35, 0.8),
+            maxLife: 0.8,
+            drag: 0.94
+          });
+        }
+      }
+
+      // ======================================================================
+      // 8. GAME LIFECYCLE (OPEN, CLOSE, START, END)
+      // ======================================================================
+      function resetArenaState() {
+        score = 0;
+        runTime = 0;
+        combo = 1;
+        comboTimer = 0;
+        totalJukes = 0;
+        totalSmashes = 0;
+        spawnTimer = 0.6;
+
+        player.x = 0;
+        player.y = 0;
+        player.angle = -Math.PI / 2;
+        player.vx = 0;
+        player.vy = -player.speed;
+        player.steer = 0;
+        player.driftAmount = 0;
+        player.invulnTimer = 0;
+
+        camera.x = 0;
+        camera.y = 0;
+        camera.shake = 0;
+
+        enemies = [];
+        skidMarks = [];
+        scorchMarks = [];
+        particles = [];
+        shockwaves = [];
+        popups = [];
+        activePowerups.doubleScore = 0;
+        activePowerups.noDeath = 0;
+        activePowerups.doubleSpeed = 0;
+        spawnInitialCones();
+        spawnInitialPowerups();
+
+        spawnEnemy();
+        spawnEnemy();
+      }
+
+      function openDrift() {
+        isDriftOpen = true;
+        driftView.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+        gameState = 'START';
+        lastTime = 0;
+        resizeCanvas();
+        applyTheme(progress.equipped);
+        activeTrail = TRAILS[progress.equippedTrail] || TRAILS.default;
+        updateCoinDisplays();
+        updateHUD();
+        hideAllModals();
+        startOverlay.classList.remove('hidden');
+        if (!driftRafId) {
+          driftRafId = requestAnimationFrame(gameLoop);
+        }
+      }
+
+      function closeDrift() {
+        isDriftOpen = false;
+        if (driftRafId) {
+          cancelAnimationFrame(driftRafId);
+          driftRafId = null;
+        }
+        if (coinAnimFrame) {
+          cancelAnimationFrame(coinAnimFrame);
+          coinAnimFrame = null;
+        }
+        stopShopPreviewLoop();
+        cleanupVersus();
+        sound.updateScreech(0);
+        input.leftKey = false;
+        input.rightKey = false;
+        input.mouseLeft = false;
+        input.mouseRight = false;
+        input.touchLeft = false;
+        input.touchRight = false;
+        updateEdgeHighlights();
+        gameState = 'START';
+        hideAllModals();
+        startOverlay.classList.remove('hidden');
+        driftView.classList.add('hidden');
+        document.body.style.overflow = '';
+        if (openDriftBtn) openDriftBtn.focus();
+      }
+
+      function startGame() {
+        sound.init();
+        isVersusMode = false;
+        vsHud.classList.remove('active');
+        driftView.classList.remove('versus-active');
+        resetArenaState();
+
+        gameState = 'PLAYING';
+        hideAllModals();
+
+        updateHUD();
+        updateEdgeHighlights();
+      }
+
+      function startVersusMatch() {
+        sound.init();
+        isVersusMode = true;
+        vsTimeLeft = VS_DURATION;
+        vsWrecks = 0;
+        vsSyncTimer = 0;
+        vsLastSyncedKey = '';
+        vsLocalFinished = false;
+        vsRemoteFinished = false;
+        vsRewardGranted = false;
+        vsOpponent.score = 0;
+        vsOpponent.jukes = 0;
+        vsOpponent.smashes = 0;
+        vsOpponent.wrecks = 0;
+
+        resetArenaState();
+        gameState = 'PLAYING';
+        hideAllModals();
+
+        document.getElementById('vs-hud-you-name').textContent = progress.playerName || 'YOU';
+        document.getElementById('vs-hud-opp-name').textContent = vsOpponent.name || 'RIVAL';
+        vsHud.classList.add('active');
+        driftView.classList.add('versus-active');
+
+        updateVersusHUD();
+        updateHUD();
+        updateEdgeHighlights();
+        addPopup(player.x, player.y - 36, '60s 1V1 — GO!', '#fde047', 1.35);
+      }
+
+      function endGame() {
+        if (gameState !== 'PLAYING') return;
+        gameState = 'GAMEOVER';
+        sound.updateScreech(0);
+        updateEdgeHighlights();
+
+        const finalScore = Math.floor(score);
+        const finalTime = Math.floor(runTime);
+        if (finalScore > progress.bestScore) progress.bestScore = finalScore;
+        if (finalTime > progress.bestTime) progress.bestTime = finalTime;
+
+        const earnedCoins = Math.floor(finalScore / 10);
+        progress.coins += earnedCoins;
+        saveProgress();
+
+        lastRun = { score: finalScore, coins: earnedCoins, time: finalTime, submitted: false };
+
+        document.getElementById('go-score').textContent = finalScore.toLocaleString();
+        document.getElementById('go-time').textContent = formatTime(finalTime);
+        document.getElementById('go-jukes').textContent = totalJukes.toLocaleString();
+        document.getElementById('go-smashes').textContent = totalSmashes.toLocaleString();
+
+        const nameInput = document.getElementById('submit-name-input');
+        const submitBtn = document.getElementById('submit-score-btn');
+        const badge = document.getElementById('submitted-badge');
+        const minHint = document.getElementById('submit-min-hint');
+        nameInput.value = progress.playerName || 'Driver';
+        badge.classList.remove('visible');
+
+        if (finalTime < MIN_SUBMIT_TIME) {
+          nameInput.disabled = true;
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'MIN 15s';
+          minHint.textContent = 'Survive at least 15 seconds to submit your score (' + formatTime(finalTime) + ' / 00:15).';
+          minHint.classList.add('visible');
+        } else {
+          nameInput.disabled = false;
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'SUBMIT SCORE';
+          minHint.textContent = '';
+          minHint.classList.remove('visible');
+        }
+
+        updateCoinDisplays();
+        gameoverOverlay.classList.remove('hidden');
+
+        if (coinAnimFrame) cancelAnimationFrame(coinAnimFrame);
+        const formulaEl = document.getElementById('go-coin-formula');
+        const startTs = performance.now();
+        const animDur = earnedCoins > 0 ? 750 : 100;
+        let lastTick = 0;
+
+        function animateCoins(now) {
+          if (!isDriftOpen) return;
+          const t = clamp((now - startTs) / animDur, 0, 1);
+          const current = Math.floor(earnedCoins * t);
+          formulaEl.textContent = 'Score: ' + finalScore.toLocaleString() + ' → +' + current.toLocaleString() + ' Coins!';
+          if (current > lastTick && earnedCoins > 0 && (now - startTs) % 80 < 20) {
+            sound.playCoinTick();
+            lastTick = current;
+          }
+          if (t < 1) {
+            coinAnimFrame = requestAnimationFrame(animateCoins);
+          } else {
+            formulaEl.textContent = 'Score: ' + finalScore.toLocaleString() + ' → +' + earnedCoins.toLocaleString() + ' Coins!';
+          }
+        }
+        coinAnimFrame = requestAnimationFrame(animateCoins);
+      }
+
+      // ======================================================================
+      // 9. UPDATE LOOP
+      // ======================================================================
+      function updateEffects(dt) {
+        if (camera.shake > 0) camera.shake = Math.max(0, camera.shake - dt * 36);
+
+        for (let i = skidMarks.length - 1; i >= 0; i--) {
+          skidMarks[i].alpha -= dt * 0.22;
+          if (skidMarks[i].alpha <= 0) skidMarks.splice(i, 1);
+        }
+        for (let i = scorchMarks.length - 1; i >= 0; i--) {
+          scorchMarks[i].alpha -= dt * 0.04;
+          if (scorchMarks[i].alpha <= 0) scorchMarks.splice(i, 1);
+        }
+        for (let i = shockwaves.length - 1; i >= 0; i--) {
+          const sw = shockwaves[i];
+          sw.life -= dt * 2.5;
+          sw.radius = sw.maxRadius * (1 - Math.max(0, sw.life));
+          if (sw.life <= 0) shockwaves.splice(i, 1);
+        }
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vx *= p.drag;
+          p.vy *= p.drag;
+          p.rot += dt * 3;
+          p.life -= dt;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+        for (let i = popups.length - 1; i >= 0; i--) {
+          const pop = popups[i];
+          pop.y -= dt * 42;
+          pop.life -= dt;
+          if (pop.life <= 0) popups.splice(i, 1);
+        }
+      }
+
+      function update(dt) {
+        animTime += dt;
+
+        if (gameState !== 'PLAYING') {
+          const demoAngle = animTime * 0.45;
+          player.angle = demoAngle + Math.PI / 2;
+          player.x = Math.cos(demoAngle) * 140;
+          player.y = Math.sin(demoAngle) * 140;
+          camera.x += (player.x - camera.x) * Math.min(1, dt * 4);
+          camera.y += (player.y - camera.y) * Math.min(1, dt * 4);
+          updateEffects(dt);
+          return;
+        }
+
+        runTime += dt;
+
+        for (let i = 0; i < POWERUP_KEYS.length; i++) {
+          const k = POWERUP_KEYS[i];
+          if (activePowerups[k] > 0) activePowerups[k] = Math.max(0, activePowerups[k] - dt);
+        }
+
+        const scoreMult = activePowerups.doubleScore > 0 ? 2 : 1;
+        const speedMult = activePowerups.doubleSpeed > 0 ? 2 : 1;
+        const noDeathActive = activePowerups.noDeath > 0;
+
+        score += dt * 15 * scoreMult;
+
+        if (player.invulnTimer > 0) player.invulnTimer = Math.max(0, player.invulnTimer - dt);
+
+        if (isVersusMode) {
+          vsTimeLeft = Math.max(0, vsTimeLeft - dt);
+          vsSyncTimer -= dt;
+          if (vsSyncTimer <= 0) {
+            // Firestore syncs every 0.55s (conserves free tier); PeerJS syncs every 0.15s
+            vsSyncTimer = vsTransport === 'firebase' ? 0.55 : 0.15;
+            sendVersusMsg({
+              type: 'score',
+              score: Math.floor(score),
+              jukes: totalJukes,
+              smashes: totalSmashes,
+              wrecks: vsWrecks
+            });
+          }
+          updateVersusHUD();
+          if (vsTimeLeft <= 0) {
+            finishVersusMatch();
+            return;
+          }
+        }
+
+        if (comboTimer > 0) {
+          comboTimer -= dt;
+          if (comboTimer <= 0) {
+            combo = 1;
+            comboTimer = 0;
+          }
+        }
+
+        const steerDir = getSteerDirection();
+        player.steer += (steerDir - player.steer) * Math.min(1, dt * 12);
+        const effectiveTurnRate = player.turnRate * (speedMult > 1 ? 1.25 : 1);
+        player.angle = normalizeAngle(player.angle + player.steer * effectiveTurnRate * dt);
+
+        const effectiveSpeed = player.speed * speedMult;
+        const targetVx = Math.cos(player.angle) * effectiveSpeed;
+        const targetVy = Math.sin(player.angle) * effectiveSpeed;
+        const grip = Math.abs(player.steer) > 0.15 ? 3.2 : 6.2;
+        player.vx += (targetVx - player.vx) * Math.min(1, dt * grip);
+        player.vy += (targetVy - player.vy) * Math.min(1, dt * grip);
+
+        const prevX = player.x;
+        const prevY = player.y;
+        player.x += player.vx * dt;
+        player.y += player.vy * dt;
+
+        const velAngle = Math.atan2(player.vy, player.vx);
+        const slip = Math.abs(normalizeAngle(player.angle - velAngle));
+        player.driftAmount = clamp(slip * 1.9, 0, 1);
+        sound.updateScreech(player.driftAmount);
+
+        const cosA = Math.cos(player.angle);
+        const sinA = Math.sin(player.angle);
+        const rearDist = -14;
+        const wheelOffset = 9;
+
+        if (activeTrail.id !== 'default') {
+          const emitChance = player.driftAmount > 0.22 ? 0.95 : 0.48;
+          const emitCount = player.driftAmount > 0.22 ? 2 : 1;
+          for (let k = 0; k < emitCount; k++) {
+            if (Math.random() < emitChance) {
+              const rx = player.x + cosA * (rearDist - 4) + randRange(-8, 8);
+              const ry = player.y + sinA * (rearDist - 4) + randRange(-8, 8);
+              const color = activeTrail.rainbow
+                ? 'hsl(' + Math.floor((animTime * 180 + Math.random() * 60) % 360) + ', 95%, 65%)'
+                : activeTrail.colors[Math.floor(Math.random() * activeTrail.colors.length)];
+              const shape = activeTrail.shapes[Math.floor(Math.random() * activeTrail.shapes.length)];
+              particles.push({
+                x: rx,
+                y: ry,
+                vx: -player.vx * 0.16 + randRange(-32, 32),
+                vy: -player.vy * 0.16 + randRange(-32, 32),
+                size: randRange(activeTrail.sizeMin, activeTrail.sizeMax),
+                color: color,
+                shape: shape,
+                rot: Math.random() * Math.PI * 2,
+                life: randRange(0.32, 0.65),
+                maxLife: 0.65,
+                drag: 0.93
+              });
+            }
+          }
+        }
+
+        if (player.driftAmount > 0.22) {
+          for (let side = -1; side <= 1; side += 2) {
+            const rx = player.x + cosA * rearDist - sinA * (wheelOffset * side);
+            const ry = player.y + sinA * rearDist + cosA * (wheelOffset * side);
+            const prx = prevX + cosA * rearDist - sinA * (wheelOffset * side);
+            const pry = prevY + sinA * rearDist + cosA * (wheelOffset * side);
+            skidMarks.push({ x1: prx, y1: pry, x2: rx, y2: ry, alpha: 0.65 });
+          }
+          if (skidMarks.length > 260) skidMarks.splice(0, 2);
+
+          if (activeTrail.id === 'default' && Math.random() < 0.65) {
+            const rx = player.x + cosA * rearDist + randRange(-8, 8);
+            const ry = player.y + sinA * rearDist + randRange(-8, 8);
+            particles.push({
+              x: rx,
+              y: ry,
+              vx: -player.vx * 0.14 + randRange(-25, 25),
+              vy: -player.vy * 0.14 + randRange(-25, 25),
+              size: randRange(4, 8),
+              color: activeTheme.smokeColor,
+              shape: activeTheme.particleShape,
+              rot: Math.random() * Math.PI * 2,
+              life: randRange(0.25, 0.5),
+              maxLife: 0.5,
+              drag: 0.92
+            });
+          }
+        }
+
+        const camTargetX = player.x + player.vx * 0.22;
+        const camTargetY = player.y + player.vy * 0.22;
+        camera.x += (camTargetX - camera.x) * Math.min(1, dt * 6.5);
+        camera.y += (camTargetY - camera.y) * Math.min(1, dt * 6.5);
+
+        const puRecycleSq = 1450 * 1450;
+        for (let i = 0; i < powerups.length; i++) {
+          const pu = powerups[i];
+          const d2 = distSq(player.x, player.y, pu.x, pu.y);
+          const pickDist = player.radius + pu.radius + 6;
+          if (d2 < pickDist * pickDist) {
+            const def = POWERUP_DEFS[pu.type];
+            activePowerups[pu.type] = POWERUP_DURATION;
+            sound.playPowerup();
+            addPopup(pu.x, pu.y - 22, def.short + ' ' + def.label + ' (10s)!', def.color, 1.2);
+            for (let p = 0; p < 18; p++) {
+              const ang = Math.random() * Math.PI * 2;
+              const spd = randRange(70, 220);
+              particles.push({
+                x: pu.x,
+                y: pu.y,
+                vx: Math.cos(ang) * spd,
+                vy: Math.sin(ang) * spd,
+                size: randRange(3.5, 7),
+                color: def.color,
+                shape: 'star',
+                rot: Math.random() * Math.PI * 2,
+                life: randRange(0.3, 0.6),
+                maxLife: 0.6,
+                drag: 0.92
+              });
+            }
+            powerups[i] = createPowerup(650, 1250);
+          } else if (d2 > puRecycleSq) {
+            powerups[i] = createPowerup(650, 1250);
+          }
+        }
+
+        const recycleDistSq = 900 * 900;
+        for (let i = 0; i < cones.length; i++) {
+          const c = cones[i];
+          if (c.knocked) {
+            c.x += c.vx * dt;
+            c.y += c.vy * dt;
+            c.vx *= 0.94;
+            c.vy *= 0.94;
+            c.rot += c.vrot * dt;
+            c.vrot *= 0.94;
+          }
+          if (distSq(player.x, player.y, c.x, c.y) < 26 * 26 && !c.knocked) {
+            c.knocked = true;
+            c.vx = player.vx * 1.15 + randRange(-80, 80);
+            c.vy = player.vy * 1.15 + randRange(-80, 80);
+            c.vrot = randRange(-12, 12);
+          }
+          if (distSq(player.x, player.y, c.x, c.y) > recycleDistSq) {
+            const ang = Math.random() * Math.PI * 2;
+            const dist = randRange(520, 820);
+            c.x = player.x + Math.cos(ang) * dist;
+            c.y = player.y + Math.sin(ang) * dist;
+            c.vx = 0;
+            c.vy = 0;
+            c.rot = 0;
+            c.vrot = 0;
+            c.knocked = false;
+          }
+        }
+
+        const maxEnemies = Math.min(14, 4 + Math.floor(runTime / 9));
+        spawnTimer -= dt;
+        if (spawnTimer <= 0 && enemies.length < maxEnemies) {
+          spawnEnemy();
+          spawnTimer = Math.max(0.85, 2.35 - runTime * 0.02);
+        }
+
+        for (let i = 0; i < enemies.length; i++) {
+          const e = enemies[i];
+          if (e.dead) continue;
+          if (e.jukeCooldown > 0) e.jukeCooldown -= dt;
+
+          const desiredAngle = Math.atan2(player.y - e.y, player.x - e.x);
+          const diff = normalizeAngle(desiredAngle - e.angle);
+          const maxTurn = e.turnRate * dt;
+          e.angle = normalizeAngle(e.angle + clamp(diff, -maxTurn, maxTurn));
+
+          const dvx = Math.cos(e.angle) * e.speed;
+          const dvy = Math.sin(e.angle) * e.speed;
+          e.vx += (dvx - e.vx) * Math.min(1, dt * 6);
+          e.vy += (dvy - e.vy) * Math.min(1, dt * 6);
+          e.x += e.vx * dt;
+          e.y += e.vy * dt;
+
+          if (e.isVip && Math.random() < 0.65) {
+            particles.push({
+              x: e.x - Math.cos(e.angle) * 16 + randRange(-7, 7),
+              y: e.y - Math.sin(e.angle) * 16 + randRange(-7, 7),
+              vx: randRange(-30, 30),
+              vy: randRange(-30, 30),
+              size: randRange(3.5, 6.5),
+              color: Math.random() < 0.6 ? '#fde047' : '#ffffff',
+              shape: 'star',
+              rot: Math.random() * Math.PI * 2,
+              life: randRange(0.28, 0.55),
+              maxLife: 0.55,
+              drag: 0.93
+            });
+          }
+        }
+
+        for (let i = 0; i < enemies.length; i++) {
+          const a = enemies[i];
+          if (a.dead) continue;
+          for (let j = i + 1; j < enemies.length; j++) {
+            const b = enemies[j];
+            if (b.dead) continue;
+            const minDist = a.radius + b.radius - 2;
+            if (distSq(a.x, a.y, b.x, b.y) < minDist * minDist) {
+              a.dead = true;
+              b.dead = true;
+              totalSmashes++;
+              incrementCombo();
+              const isVipSmash = a.isVip || b.isVip;
+              const vipMult = isVipSmash ? 50 : 1;
+              const pts = 150 * combo * vipMult * scoreMult;
+              score += pts;
+              const mx = (a.x + b.x) * 0.5;
+              const my = (a.y + b.y) * 0.5;
+              addPopup(mx, my - 16, (isVipSmash ? '★ VIP SMASH! +' : 'SMASH! +') + pts.toLocaleString(), '#facc15', isVipSmash ? 1.5 : 1.25);
+              triggerExplosion(mx, my, isVipSmash);
+            }
+          }
+        }
+
+        const jukeRadius = 74;
+        for (let i = 0; i < enemies.length; i++) {
+          const e = enemies[i];
+          if (e.dead) continue;
+          const d2 = distSq(player.x, player.y, e.x, e.y);
+          const crashDist = player.radius + e.radius - 4;
+
+          if (d2 < crashDist * crashDist) {
+            if (noDeathActive) {
+              e.dead = true;
+              totalSmashes++;
+              incrementCombo();
+              const vipMult = e.isVip ? 50 : 1;
+              const pts = 150 * combo * vipMult * scoreMult;
+              score += pts;
+              addPopup(e.x, e.y - 20, (e.isVip ? '★ VIP SHIELD SMASH! +' : 'SHIELD SMASH! +') + pts.toLocaleString(), e.isVip ? '#fde047' : '#38bdf8', e.isVip ? 1.5 : 1.25);
+              triggerExplosion(e.x, e.y, e.isVip);
+              continue;
+            }
+            if (isVersusMode) {
+              if (player.invulnTimer > 0) {
+                e.dead = true;
+                triggerExplosion(e.x, e.y, false);
+                continue;
+              }
+              vsWrecks++;
+              combo = 1;
+              comboTimer = 0;
+              player.invulnTimer = 2.0;
+              triggerExplosion(player.x, player.y, true);
+              addPopup(player.x, player.y - 30, 'WRECKED! COMBO RESET', '#fb7185', 1.2);
+              for (let k = 0; k < enemies.length; k++) {
+                if (distSq(player.x, player.y, enemies[k].x, enemies[k].y) < 250 * 250) {
+                  enemies[k].dead = true;
+                }
+              }
+              continue;
+            }
+            triggerExplosion(player.x, player.y, true);
+            endGame();
+            return;
+          } else if (d2 < jukeRadius * jukeRadius && e.jukeCooldown <= 0) {
+            e.jukeCooldown = 1.6;
+            totalJukes++;
+            incrementCombo();
+            const vipMult = e.isVip ? 50 : 1;
+            const pts = 50 * combo * vipMult * scoreMult;
+            score += pts;
+            sound.playJuke(combo + (e.isVip ? 4 : 0));
+            triggerJukeSparks((player.x + e.x) * 0.5, (player.y + e.y) * 0.5);
+            addPopup(player.x, player.y - 26, (e.isVip ? '★ VIP JUKE! +' : 'JUKE! +') + pts.toLocaleString(), e.isVip ? '#fde047' : activeTheme.accent1, e.isVip ? 1.4 : 1.05);
+          }
+        }
+
+        enemies = enemies.filter(function (e) { return !e.dead; });
+        updateEffects(dt);
+        updateHUD();
+      }
+
+      // ======================================================================
+      // 10. RENDERING
+      // ======================================================================
+      function drawParticleShape(c, p) {
+        c.save();
+        c.translate(p.x, p.y);
+        c.rotate(p.rot);
+        c.fillStyle = p.color;
+        c.strokeStyle = p.color;
+        const s = p.size;
+
+        if (p.shape === 'heart') {
+          c.beginPath();
+          c.moveTo(0, s * 0.35);
+          c.bezierCurveTo(-s, -s * 0.45, -s * 0.5, -s * 1.15, 0, -s * 0.45);
+          c.bezierCurveTo(s * 0.5, -s * 1.15, s, -s * 0.45, 0, s * 0.35);
+          c.fill();
+        } else if (p.shape === 'diamond') {
+          c.beginPath();
+          c.moveTo(0, -s);
+          c.lineTo(s * 0.7, 0);
+          c.lineTo(0, s);
+          c.lineTo(-s * 0.7, 0);
+          c.closePath();
+          c.fill();
+        } else if (p.shape === 'star') {
+          c.beginPath();
+          for (let i = 0; i < 5; i++) {
+            const a1 = (i * 2 * Math.PI) / 5 - Math.PI / 2;
+            const a2 = a1 + Math.PI / 5;
+            c.lineTo(Math.cos(a1) * s, Math.sin(a1) * s);
+            c.lineTo(Math.cos(a2) * s * 0.45, Math.sin(a2) * s * 0.45);
+          }
+          c.closePath();
+          c.fill();
+        } else if (p.shape === 'spark') {
+          c.fillRect(-s, -s * 0.28, s * 2, s * 0.56);
+        } else if (p.shape === 'bubble') {
+          c.lineWidth = 1.6;
+          c.beginPath();
+          c.arc(0, 0, s * 0.78, 0, Math.PI * 2);
+          c.stroke();
+          c.fillStyle = 'rgba(255,255,255,0.65)';
+          c.beginPath();
+          c.arc(-s * 0.25, -s * 0.25, s * 0.2, 0, Math.PI * 2);
+          c.fill();
+        } else if (p.shape === 'ring') {
+          c.lineWidth = 2.2;
+          c.beginPath();
+          c.arc(0, 0, s * 0.8, 0, Math.PI * 2);
+          c.stroke();
+        } else if (p.shape === 'pixel') {
+          c.fillRect(-s * 0.65, -s * 0.65, s * 1.3, s * 1.3);
+        } else if (p.shape === 'petal') {
+          c.beginPath();
+          c.ellipse(0, 0, s * 0.85, s * 0.45, 0, 0, Math.PI * 2);
+          c.fill();
+        } else if (p.shape === 'flame') {
+          c.beginPath();
+          c.moveTo(0, -s);
+          c.quadraticCurveTo(s * 0.8, 0, 0, s * 0.85);
+          c.quadraticCurveTo(-s * 0.8, 0, 0, -s);
+          c.fill();
+        } else {
+          c.beginPath();
+          c.arc(0, 0, s * 0.7, 0, Math.PI * 2);
+          c.fill();
+        }
+        c.restore();
+      }
+
+      function drawPlayerCar(c, x, y, angle, theme) {
+        c.save();
+        c.translate(x, y);
+        c.rotate(angle);
+
+        if (theme.id !== 'none') {
+          c.shadowColor = theme.playerGlow;
+          c.shadowBlur = 16;
+        }
+
+        if (theme.id === 'gothic') {
+          c.fillStyle = theme.playerTrim;
+          c.beginPath();
+          c.moveTo(-16, -10);
+          c.lineTo(-24, -19);
+          c.lineTo(-6, -11);
+          c.closePath();
+          c.fill();
+          c.beginPath();
+          c.moveTo(-16, 10);
+          c.lineTo(-24, 19);
+          c.lineTo(-6, 11);
+          c.closePath();
+          c.fill();
+        }
+
+        c.fillStyle = theme.playerBody;
+        c.beginPath();
+        c.roundRect(-20, -11, 40, 22, 7);
+        c.fill();
+
+        c.shadowBlur = 0;
+
+        c.fillStyle = theme.playerTrim;
+        c.fillRect(-18, -3, 36, 6);
+
+        c.fillStyle = '#0f172a';
+        c.beginPath();
+        c.roundRect(1, -8, 10, 16, 3);
+        c.fill();
+
+        if (theme.id === 'kawaii') {
+          c.fillStyle = theme.playerTrim;
+          c.beginPath();
+          c.moveTo(4, -11);
+          c.lineTo(10, -18);
+          c.lineTo(13, -10);
+          c.closePath();
+          c.fill();
+          c.beginPath();
+          c.moveTo(4, 11);
+          c.lineTo(10, 18);
+          c.lineTo(13, 10);
+          c.closePath();
+          c.fill();
+        }
+
+        c.fillStyle = '#fef9c3';
+        c.fillRect(18, -8, 3, 4);
+        c.fillRect(18, 4, 3, 4);
+        c.restore();
+      }
+
+      function drawEnemyCar(c, e) {
+        c.save();
+        c.translate(e.x, e.y);
+
+        if (e.isVip) {
+          const pulse = 26 + Math.sin(animTime * 8) * 4;
+          c.save();
+          c.strokeStyle = 'rgba(253, 224, 71, 0.78)';
+          c.lineWidth = 2.5;
+          c.beginPath();
+          c.arc(0, 0, pulse, 0, Math.PI * 2);
+          c.stroke();
+          c.restore();
+        }
+
+        c.rotate(e.angle);
+
+        if (e.isVip) {
+          c.shadowColor = '#facc15';
+          c.shadowBlur = 22;
+        }
+
+        c.fillStyle = e.color;
+        c.beginPath();
+        c.roundRect(-19, -11, 38, 22, 6);
+        c.fill();
+
+        c.shadowBlur = 0;
+
+        c.fillStyle = '#0f172a';
+        c.beginPath();
+        c.roundRect(1, -8, 9, 16, 3);
+        c.fill();
+
+        if (e.isVip) {
+          c.fillStyle = '#ffffff';
+          c.fillRect(-18, -3, 36, 2);
+          c.fillRect(-18, 1, 36, 2);
+          c.fillStyle = '#fef08a';
+          c.fillRect(17, -8, 3, 4);
+          c.fillRect(17, 4, 3, 4);
+          c.fillStyle = '#fffbeb';
+          c.beginPath();
+          for (let i = 0; i < 5; i++) {
+            const a1 = (i * 2 * Math.PI) / 5 - Math.PI / 2;
+            const a2 = a1 + Math.PI / 5;
+            c.lineTo(-8 + Math.cos(a1) * 5.5, Math.sin(a1) * 5.5);
+            c.lineTo(-8 + Math.cos(a2) * 2.4, Math.sin(a2) * 2.4);
+          }
+          c.closePath();
+          c.fill();
+        } else if (e.type === 'police') {
+          c.fillStyle = '#f8fafc';
+          c.fillRect(-7, -10, 12, 20);
+          const flash = Math.floor(animTime * 10) % 2 === 0;
+          c.fillStyle = flash ? '#ef4444' : '#3b82f6';
+          c.fillRect(-3, -7, 4, 7);
+          c.fillStyle = flash ? '#3b82f6' : '#ef4444';
+          c.fillRect(-3, 0, 4, 7);
+        } else {
+          c.fillStyle = '#fde047';
+          c.fillRect(-17, -2.5, 34, 5);
+        }
+        c.restore();
+      }
+
+      function drawPowerup(c, pu) {
+        const def = POWERUP_DEFS[pu.type];
+        if (!def) return;
+        const bob = Math.sin(animTime * 4 + pu.bobPhase) * 3;
+        const pulse = 1 + Math.sin(animTime * 5 + pu.bobPhase) * 0.08;
+
+        c.save();
+        c.translate(pu.x, pu.y + bob);
+
+        c.fillStyle = def.glow;
+        c.globalAlpha = 0.25;
+        c.beginPath();
+        c.arc(0, 0, 26 * pulse, 0, Math.PI * 2);
+        c.fill();
+
+        c.globalAlpha = 0.9;
+        c.save();
+        c.rotate(animTime * 2.2 + pu.bobPhase);
+        c.strokeStyle = def.color;
+        c.lineWidth = 2.5;
+        c.setLineDash([7, 5]);
+        c.beginPath();
+        c.arc(0, 0, 20 * pulse, 0, Math.PI * 2);
+        c.stroke();
+        c.restore();
+
+        c.globalAlpha = 1;
+        c.fillStyle = 'rgba(10, 14, 22, 0.88)';
+        c.beginPath();
+        c.arc(0, 0, 15, 0, Math.PI * 2);
+        c.fill();
+
+        c.strokeStyle = def.color;
+        c.lineWidth = 2;
+        c.stroke();
+
+        c.fillStyle = def.color;
+        c.font = '700 13px "Chakra Petch", sans-serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText(def.short, 0, 0.5);
+
+        c.font = '700 10px "Chakra Petch", sans-serif';
+        c.fillStyle = '#ffffff';
+        c.fillText(def.label, 0, 28);
+        c.restore();
+      }
+
+      function render() {
+        ctx.fillStyle = activeTheme.roadColor;
+        ctx.fillRect(0, 0, vw, vh);
+
+        const shakeX = camera.shake > 0 ? randRange(-camera.shake, camera.shake) : 0;
+        const shakeY = camera.shake > 0 ? randRange(-camera.shake, camera.shake) : 0;
+
+        ctx.save();
+        ctx.translate(vw * 0.5 - camera.x + shakeX, vh * 0.5 - camera.y + shakeY);
+
+        const gridSize = 90;
+        const startX = Math.floor((camera.x - vw * 0.6) / gridSize) * gridSize;
+        const endX = camera.x + vw * 0.6 + gridSize;
+        const startY = Math.floor((camera.y - vh * 0.6) / gridSize) * gridSize;
+        const endY = camera.y + vh * 0.6 + gridSize;
+
+        ctx.strokeStyle = activeTheme.gridColor;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let gx = startX; gx <= endX; gx += gridSize) {
+          ctx.moveTo(gx, startY);
+          ctx.lineTo(gx, endY);
+        }
+        for (let gy = startY; gy <= endY; gy += gridSize) {
+          ctx.moveTo(startX, gy);
+          ctx.lineTo(endX, gy);
+        }
+        ctx.stroke();
+
+        for (let i = 0; i < scorchMarks.length; i++) {
+          const s = scorchMarks[i];
+          ctx.save();
+          ctx.globalAlpha = s.alpha * 0.65;
+          ctx.fillStyle = '#050608';
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        for (let i = 0; i < skidMarks.length; i++) {
+          const sk = skidMarks[i];
+          ctx.save();
+          ctx.globalAlpha = sk.alpha;
+          ctx.strokeStyle = activeTheme.skidColor;
+          ctx.beginPath();
+          ctx.moveTo(sk.x1, sk.y1);
+          ctx.lineTo(sk.x2, sk.y2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        for (let i = 0; i < cones.length; i++) {
+          const c = cones[i];
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.rotate(c.rot);
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath();
+          ctx.arc(0, 0, 7, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(0, 0, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        for (let i = 0; i < powerups.length; i++) drawPowerup(ctx, powerups[i]);
+
+        for (let i = 0; i < shockwaves.length; i++) {
+          const sw = shockwaves[i];
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, sw.life);
+          ctx.strokeStyle = sw.color;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          ctx.save();
+          ctx.globalAlpha = clamp(p.life / p.maxLife, 0, 1);
+          drawParticleShape(ctx, p);
+          ctx.restore();
+        }
+
+        for (let i = 0; i < enemies.length; i++) drawEnemyCar(ctx, enemies[i]);
+
+        if (gameState !== 'GAMEOVER') {
+          if (activePowerups.noDeath > 0 || player.invulnTimer > 0) {
+            ctx.save();
+            ctx.globalAlpha = 0.5 + 0.35 * Math.sin(animTime * 18);
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 3.5;
+            ctx.shadowColor = '#38bdf8';
+            ctx.shadowBlur = 14;
+            ctx.beginPath();
+            ctx.arc(player.x, player.y, 29, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+          if (activePowerups.doubleScore > 0) {
+            ctx.save();
+            ctx.globalAlpha = 0.45 + 0.25 * Math.sin(animTime * 10);
+            ctx.strokeStyle = '#facc15';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([6, 6]);
+            ctx.beginPath();
+            ctx.arc(player.x, player.y, 35, animTime * 3, animTime * 3 + Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+          if (activePowerups.doubleSpeed > 0) {
+            ctx.save();
+            ctx.translate(player.x, player.y);
+            ctx.rotate(player.angle);
+            ctx.fillStyle = 'rgba(74, 222, 128, 0.75)';
+            ctx.beginPath();
+            ctx.moveTo(-20, -6);
+            ctx.lineTo(-34 - Math.random() * 12, 0);
+            ctx.lineTo(-20, 6);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
+          drawPlayerCar(ctx, player.x, player.y, player.angle, activeTheme);
+        }
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        for (let i = 0; i < popups.length; i++) {
+          const pop = popups[i];
+          ctx.save();
+          ctx.globalAlpha = clamp(pop.life / pop.maxLife, 0, 1);
+          ctx.font = '700 ' + Math.round(18 * pop.scale) + 'px "Chakra Petch", sans-serif';
+          ctx.fillStyle = '#000000';
+          ctx.fillText(pop.text, pop.x + 1.5, pop.y + 1.5);
+          ctx.fillStyle = pop.color;
+          ctx.fillText(pop.text, pop.x, pop.y);
+          ctx.restore();
+        }
+
+        ctx.restore();
+
+        if (gameState === 'PLAYING') {
+          for (let i = 0; i < enemies.length; i++) {
+            const e = enemies[i];
+            if (!e.isVip) continue;
+            const sx = e.x - camera.x + vw * 0.5;
+            const sy = e.y - camera.y + vh * 0.5;
+            if (sx < 24 || sx > vw - 24 || sy < 24 || sy > vh - 24) {
+              const ang = Math.atan2(sy - vh * 0.5, sx - vw * 0.5);
+              const pad = 42;
+              const ix = clamp(vw * 0.5 + Math.cos(ang) * (vw * 0.5 - pad), pad, vw - pad);
+              const iy = clamp(vh * 0.5 + Math.sin(ang) * (vh * 0.5 - pad), 88, vh - 68);
+              ctx.save();
+              ctx.translate(ix, iy);
+              ctx.rotate(ang);
+              ctx.fillStyle = '#facc15';
+              ctx.shadowColor = '#facc15';
+              ctx.shadowBlur = 12;
+              ctx.beginPath();
+              ctx.moveTo(14, 0);
+              ctx.lineTo(-9, -9);
+              ctx.lineTo(-5, 0);
+              ctx.lineTo(-9, 9);
+              ctx.closePath();
+              ctx.fill();
+              ctx.restore();
+
+              ctx.save();
+              ctx.font = '700 11px "Chakra Petch", sans-serif';
+              ctx.textAlign = 'center';
+              ctx.fillStyle = '#fde047';
+              ctx.fillText('★ VIP', ix, iy + 18);
+              ctx.restore();
+            }
+          }
+        }
+      }
+
+      // ======================================================================
+      // 11. MODALS, STYLE SHOP & TRAIL ROLLS
+      // ======================================================================
+      let shopPreviewRaf = null;
+      let shopPreviewTime = 0;
+
+      function hideAllModals() {
+        startOverlay.classList.add('hidden');
+        gameoverOverlay.classList.add('hidden');
+        shopOverlay.classList.add('hidden');
+        leaderboardOverlay.classList.add('hidden');
+        versusOverlay.classList.add('hidden');
+        vsResultOverlay.classList.add('hidden');
+        stopShopPreviewLoop();
+      }
+
+      function returnFromModal() {
+        hideAllModals();
+        if (modalReturnState === 'GAMEOVER') {
+          gameoverOverlay.classList.remove('hidden');
+        } else {
+          startOverlay.classList.remove('hidden');
+        }
+      }
+
+      function openShop(returnTo) {
+        sound.init();
+        modalReturnState = returnTo || (gameState === 'GAMEOVER' ? 'GAMEOVER' : 'START');
+        hideAllModals();
+        updateCoinDisplays();
+        renderShopPacks();
+        renderTrailsGrid();
+        initRollerTrack();
+        switchShopTab(activeShopTab);
+        shopOverlay.classList.remove('hidden');
+        startShopPreviewLoop();
+      }
+
+      function switchShopTab(tab) {
+        activeShopTab = tab;
+        document.getElementById('shop-tab-packs').classList.toggle('active', tab === 'packs');
+        document.getElementById('shop-tab-trails').classList.toggle('active', tab === 'trails');
+        document.getElementById('shop-packs-section').classList.toggle('hidden', tab !== 'packs');
+        document.getElementById('shop-trails-section').classList.toggle('hidden', tab !== 'trails');
+      }
+
+      function renderShopPacks() {
+        const grid = document.getElementById('shop-grid');
+        grid.innerHTML = '';
+
+        for (let i = 0; i < THEME_ORDER.length; i++) {
+          const id = THEME_ORDER[i];
+          const t = THEMES[id];
+          const unlocked = progress.unlocked.includes(id);
+          const equipped = progress.equipped === id;
+          const canAfford = progress.coins >= t.cost;
+
+          const card = document.createElement('div');
+          card.className = 'shop-item' + (equipped ? ' equipped' : '');
+
+          const preview = document.createElement('canvas');
+          preview.className = 'shop-preview';
+          preview.width = 200;
+          preview.height = 84;
+          preview.dataset.themeId = id;
+          card.appendChild(preview);
+
+          const nameEl = document.createElement('div');
+          nameEl.className = 'shop-item-name';
+          nameEl.textContent = t.name;
+          card.appendChild(nameEl);
+
+          const descEl = document.createElement('div');
+          descEl.className = 'shop-item-desc';
+          descEl.textContent = t.desc;
+          card.appendChild(descEl);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'shop-action-btn';
+          if (equipped) {
+            btn.classList.add('equipped');
+            btn.textContent = '✓ EQUIPPED';
+            btn.disabled = true;
+          } else if (unlocked) {
+            btn.classList.add('equip');
+            btn.textContent = 'EQUIP';
+            btn.addEventListener('click', function () {
+              progress.equipped = id;
+              saveProgress();
+              applyTheme(id);
+              sound.playEquip();
+              renderShopPacks();
+            });
+          } else if (canAfford) {
+            btn.classList.add('buy');
+            btn.textContent = 'BUY — ' + t.cost.toLocaleString() + ' COINS';
+            btn.addEventListener('click', function () {
+              if (progress.coins < t.cost) return;
+              progress.coins -= t.cost;
+              progress.unlocked.push(id);
+              progress.equipped = id;
+              saveProgress();
+              applyTheme(id);
+              sound.playPurchase();
+              updateCoinDisplays();
+              renderShopPacks();
+              updateRollButton();
+            });
+          } else {
+            btn.classList.add('locked');
+            btn.textContent = 'NEED ' + t.cost.toLocaleString() + ' COINS';
+            btn.disabled = true;
+          }
+          card.appendChild(btn);
+          grid.appendChild(card);
+        }
+      }
+
+      function updateRollButton() {
+        const btn = document.getElementById('roll-trail-btn');
+        if (!btn) return;
+        btn.disabled = isRollingTrail || progress.coins < TRAIL_ROLL_COST;
+        btn.textContent = isRollingTrail
+          ? 'ROLLING...'
+          : '🎲 ROLL TRAIL — ' + TRAIL_ROLL_COST.toLocaleString() + ' COINS';
+      }
+
+      function renderTrailsGrid() {
+        const grid = document.getElementById('trails-grid');
+        grid.innerHTML = '';
+        updateRollButton();
+
+        for (let i = 0; i < TRAIL_ORDER.length; i++) {
+          const id = TRAIL_ORDER[i];
+          const tr = TRAILS[id];
+          const rar = RARITY_INFO[tr.rarity];
+          const unlocked = progress.unlockedTrails.includes(id);
+          const equipped = progress.equippedTrail === id;
+
+          const card = document.createElement('div');
+          card.className = 'shop-item trail-item' + (equipped ? ' equipped' : '') + (!unlocked ? ' locked-trail' : '');
+
+          const preview = document.createElement('canvas');
+          preview.className = 'shop-preview';
+          preview.width = 200;
+          preview.height = 84;
+          preview.dataset.trailId = id;
+          card.appendChild(preview);
+
+          const header = document.createElement('div');
+          header.className = 'trail-header-row';
+          const nameEl = document.createElement('div');
+          nameEl.className = 'shop-item-name';
+          nameEl.textContent = tr.name;
+          const rarEl = document.createElement('span');
+          rarEl.className = 'rarity-pill rarity-' + tr.rarity;
+          rarEl.textContent = rar.label;
+          header.appendChild(nameEl);
+          header.appendChild(rarEl);
+          card.appendChild(header);
+
+          const descEl = document.createElement('div');
+          descEl.className = 'shop-item-desc';
+          descEl.textContent = tr.desc;
+          card.appendChild(descEl);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'shop-action-btn';
+          if (equipped) {
+            btn.classList.add('equipped');
+            btn.textContent = '✓ EQUIPPED';
+            btn.disabled = true;
+          } else if (unlocked) {
+            btn.classList.add('equip');
+            btn.textContent = 'EQUIP';
+            btn.addEventListener('click', function () {
+              progress.equippedTrail = id;
+              activeTrail = TRAILS[id];
+              saveProgress();
+              sound.playEquip();
+              renderTrailsGrid();
+            });
+          } else {
+            btn.classList.add('locked');
+            btn.textContent = 'LOCKED (ROLL TO UNLOCK)';
+            btn.disabled = true;
+          }
+          card.appendChild(btn);
+          grid.appendChild(card);
+        }
+      }
+
+      function pickRandomRollableTrail() {
+        const totalWeight = Object.keys(RARITY_INFO).reduce(function (sum, k) {
+          return sum + RARITY_INFO[k].weight;
+        }, 0);
+        let r = Math.random() * totalWeight;
+        let chosenRarity = 'common';
+        const keys = Object.keys(RARITY_INFO);
+        for (let i = 0; i < keys.length; i++) {
+          r -= RARITY_INFO[keys[i]].weight;
+          if (r <= 0) {
+            chosenRarity = keys[i];
+            break;
+          }
+        }
+        const pool = TRAIL_ORDER.map(function (id) { return TRAILS[id]; }).filter(function (t) { return t.rollable && t.rarity === chosenRarity; });
+        return pool.length ? pool[Math.floor(Math.random() * pool.length)] : TRAILS.dust;
+      }
+
+      function buildRollerSlot(tr) {
+        const rar = RARITY_INFO[tr.rarity];
+        const slot = document.createElement('div');
+        slot.className = 'roller-slot';
+        slot.style.borderColor = rar.color;
+
+        const dot = document.createElement('div');
+        dot.className = 'roller-slot-dot';
+        dot.style.background = tr.colors[0];
+        dot.style.boxShadow = '0 0 10px ' + rar.color;
+
+        const name = document.createElement('div');
+        name.className = 'roller-slot-name';
+        name.textContent = tr.name;
+
+        const rLbl = document.createElement('div');
+        rLbl.className = 'roller-slot-rar';
+        rLbl.style.color = rar.color;
+        rLbl.textContent = rar.label;
+
+        slot.appendChild(dot);
+        slot.appendChild(name);
+        slot.appendChild(rLbl);
+        return slot;
+      }
+
+      function initRollerTrack() {
+        const track = document.getElementById('roller-track');
+        if (!track || isRollingTrail) return;
+        track.style.transition = 'none';
+        track.style.transform = 'translateX(0px)';
+        track.innerHTML = '';
+        for (let i = 0; i < 16; i++) {
+          track.appendChild(buildRollerSlot(pickRandomRollableTrail()));
+        }
+      }
+
+      function rollTrail() {
+        if (isRollingTrail || progress.coins < TRAIL_ROLL_COST) return;
+        sound.init();
+        isRollingTrail = true;
+        progress.coins -= TRAIL_ROLL_COST;
+        saveProgress();
+        updateCoinDisplays();
+        updateRollButton();
+
+        const winner = pickRandomRollableTrail();
+        const winnerIndex = 30;
+        const totalSlots = 38;
+        const track = document.getElementById('roller-track');
+        const viewport = track.parentElement;
+        const resultEl = document.getElementById('roll-result');
+
+        resultEl.textContent = 'Spinning...';
+        track.style.transition = 'none';
+        track.style.transform = 'translateX(0px)';
+        track.innerHTML = '';
+
+        for (let i = 0; i < totalSlots; i++) {
+          const item = (i === winnerIndex) ? winner : pickRandomRollableTrail();
+          track.appendChild(buildRollerSlot(item));
+        }
+
+        const slotStep = 112;
+        const vpWidth = viewport.clientWidth || 320;
+        const jitter = randRange(-26, 26);
+        const targetX = -(winnerIndex * slotStep + 8 + 52 - vpWidth * 0.5 + jitter);
+
+        const startTs = performance.now();
+        const duration = 2600;
+        let lastSlotPassed = -1;
+
+        function animateSpin(now) {
+          const t = clamp((now - startTs) / duration, 0, 1);
+          const eased = 1 - Math.pow(1 - t, 3.6);
+          const curX = targetX * eased;
+          track.style.transform = 'translateX(' + curX.toFixed(1) + 'px)';
+
+          const slotPassed = Math.floor(Math.abs(curX) / slotStep);
+          if (slotPassed > lastSlotPassed) {
+            lastSlotPassed = slotPassed;
+            sound.playRollTick();
+          }
+
+          if (t < 1) {
+            requestAnimationFrame(animateSpin);
+          } else {
+            isRollingTrail = false;
+            const rar = RARITY_INFO[winner.rarity];
+            sound.playRarityWin(winner.rarity);
+
+            const isDup = progress.unlockedTrails.includes(winner.id);
+            if (isDup) {
+              progress.coins += rar.refund;
+              resultEl.innerHTML =
+                '<span class="rarity-pill rarity-' + winner.rarity + '">' + rar.label + '</span>' +
+                '<span>' + winner.name + ' (Duplicate → +' + rar.refund.toLocaleString() + ' Coins!)</span>';
+            } else {
+              progress.unlockedTrails.push(winner.id);
+              progress.equippedTrail = winner.id;
+              activeTrail = winner;
+              resultEl.innerHTML =
+                '<span class="rarity-pill rarity-' + winner.rarity + '">' + rar.label + '</span>' +
+                '<span>Unlocked & Equipped: ' + winner.name + '!</span>';
+            }
+            saveProgress();
+            updateCoinDisplays();
+            renderShopPacks();
+            renderTrailsGrid();
+          }
+        }
+        requestAnimationFrame(animateSpin);
+      }
+
+      function startShopPreviewLoop() {
+        stopShopPreviewLoop();
+        function tick() {
+          if (!isDriftOpen) return;
+          shopPreviewTime += 0.032;
+          if (activeShopTab === 'packs') {
+            const canvases = driftView.querySelectorAll('#shop-grid canvas.shop-preview');
+            for (let i = 0; i < canvases.length; i++) {
+              const c = canvases[i];
+              const t = THEMES[c.dataset.themeId];
+              if (!t) continue;
+              const pctx = c.getContext('2d');
+              pctx.fillStyle = t.roadColor;
+              pctx.fillRect(0, 0, c.width, c.height);
+
+              pctx.strokeStyle = t.gridColor;
+              pctx.lineWidth = 1;
+              const off = (shopPreviewTime * 42) % 28;
+              pctx.beginPath();
+              for (let gx = -off; gx < c.width; gx += 28) { pctx.moveTo(gx, 0); pctx.lineTo(gx, c.height); }
+              for (let gy = 0; gy < c.height; gy += 28) { pctx.moveTo(0, gy); pctx.lineTo(c.width, gy); }
+              pctx.stroke();
+
+              const carX = c.width * 0.56;
+              const carY = c.height * 0.5 + Math.sin(shopPreviewTime * 2.2) * 8;
+              const ang = Math.cos(shopPreviewTime * 2.2) * 0.22;
+              pctx.strokeStyle = t.skidColor;
+              pctx.lineWidth = 3;
+              pctx.beginPath();
+              pctx.moveTo(20, carY + 5);
+              pctx.quadraticCurveTo(carX * 0.5, carY - 6, carX - 14, carY + 4);
+              pctx.stroke();
+
+              drawPlayerCar(pctx, carX, carY, ang, t);
+            }
+          } else {
+            const canvases = driftView.querySelectorAll('#trails-grid canvas.shop-preview');
+            for (let i = 0; i < canvases.length; i++) {
+              const c = canvases[i];
+              const tr = TRAILS[c.dataset.trailId];
+              if (!tr) continue;
+              const pctx = c.getContext('2d');
+              pctx.fillStyle = '#0f1219';
+              pctx.fillRect(0, 0, c.width, c.height);
+
+              const carX = c.width * 0.7;
+              const carY = c.height * 0.5 + Math.sin(shopPreviewTime * 2.5) * 6;
+              for (let k = 0; k < 10; k++) {
+                const frac = ((shopPreviewTime * 1.4 + k * 0.1) % 1);
+                const px = carX - 18 - frac * 115;
+                const py = carY + Math.sin(frac * 6 + k) * 9;
+                const col = tr.rainbow
+                  ? 'hsl(' + Math.floor((shopPreviewTime * 140 + k * 36) % 360) + ', 95%, 65%)'
+                  : tr.colors[k % tr.colors.length];
+                pctx.save();
+                pctx.globalAlpha = 1 - frac;
+                drawParticleShape(pctx, {
+                  x: px,
+                  y: py,
+                  size: (tr.sizeMin + tr.sizeMax) * 0.5 * (1 - frac * 0.35),
+                  color: col,
+                  shape: tr.shapes[k % tr.shapes.length],
+                  rot: shopPreviewTime * 2 + k
+                });
+                pctx.restore();
+              }
+              drawPlayerCar(pctx, carX, carY, 0, activeTheme);
+            }
+          }
+          shopPreviewRaf = requestAnimationFrame(tick);
+        }
+        shopPreviewRaf = requestAnimationFrame(tick);
+      }
+
+      function stopShopPreviewLoop() {
+        if (shopPreviewRaf) {
+          cancelAnimationFrame(shopPreviewRaf);
+          shopPreviewRaf = null;
+        }
+      }
+
+      // ======================================================================
+      // 12. LEADERBOARD
+      // ======================================================================
+      function openLeaderboard(returnTo) {
+        sound.init();
+        modalReturnState = returnTo || (gameState === 'GAMEOVER' ? 'GAMEOVER' : 'START');
+        hideAllModals();
+        renderLeaderboard();
+        leaderboardOverlay.classList.remove('hidden');
+      }
+
+      function renderLeaderboard() {
+        const tbody = document.getElementById('lb-tbody');
+        const belowBanner = document.getElementById('lb-below-banner');
+        const statusPill = document.getElementById('lb-status-pill');
+        statusPill.textContent = fbReady ? 'Live Cloud Scores' : 'Local Scores';
+
+        const sorted = leaderboardEntries.slice().sort(function (a, b) {
+          if (lbSortKey === 'coins') return (b.coins || 0) - (a.coins || 0) || (b.score || 0) - (a.score || 0);
+          if (lbSortKey === 'time') return (b.time || 0) - (a.time || 0) || (b.score || 0) - (a.score || 0);
+          return (b.score || 0) - (a.score || 0);
+        });
+
+        if (sorted.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" class="lb-empty">No scores submitted yet.<br>Survive at least 15 seconds and submit your run!</td></tr>';
+          belowBanner.style.display = 'none';
+          return;
+        }
+
+        const myUid = fbUser ? fbUser.uid : localPlayerId;
+        let myBestIdx = -1;
+        for (let i = 0; i < sorted.length; i++) {
+          if (sorted[i].uid === myUid) { myBestIdx = i; break; }
+        }
+
+        const topLimit = Math.min(100, sorted.length);
+        let html = '';
+        for (let i = 0; i < topLimit; i++) {
+          const e = sorted[i];
+          const isMe = e.uid === myUid;
+          const safeName = String(e.name || 'Driver').replace(/[<>&"]/g, '');
+          html +=
+            '<tr class="' + (isMe ? 'is-player' : '') + '">' +
+              '<td>#' + (i + 1) + '</td>' +
+              '<td>' + safeName + (isMe ? ' (You)' : '') + '</td>' +
+              '<td>' + Math.floor(e.score || 0).toLocaleString() + '</td>' +
+              '<td>' + Math.floor(e.coins || 0).toLocaleString() + '</td>' +
+              '<td>' + formatTime(e.time || 0) + '</td>' +
+            '</tr>';
+        }
+        tbody.innerHTML = html;
+
+        if (myBestIdx >= 100) {
+          const me = sorted[myBestIdx];
+          const rank100 = sorted[99];
+          belowBanner.style.display = 'block';
+          document.getElementById('lb-below-rank').textContent = 'YOUR RANK: #' + (myBestIdx + 1) + ' of ' + sorted.length;
+          let gapText = '';
+          if (lbSortKey === 'coins') {
+            gapText = Math.max(1, (rank100.coins || 0) - (me.coins || 0)) + ' coins to Top 100';
+          } else if (lbSortKey === 'time') {
+            gapText = formatTime(Math.max(1, (rank100.time || 0) - (me.time || 0))) + ' to Top 100';
+          } else {
+            gapText = Math.max(1, (rank100.score || 0) - (me.score || 0)).toLocaleString() + ' pts to Top 100';
+          }
+          document.getElementById('lb-below-gap').textContent = gapText;
+          document.getElementById('lb-below-stats').textContent =
+            me.name + ' • Score: ' + Math.floor(me.score || 0).toLocaleString() +
+            ' • Coins: ' + Math.floor(me.coins || 0).toLocaleString() +
+            ' • Time: ' + formatTime(me.time || 0);
+        } else {
+          belowBanner.style.display = 'none';
+        }
+      }
+
+      async function submitCurrentScore() {
+        if (lastRun.submitted || lastRun.time < MIN_SUBMIT_TIME) return;
+        const nameInput = document.getElementById('submit-name-input');
+        const submitBtn = document.getElementById('submit-score-btn');
+        const badge = document.getElementById('submitted-badge');
+
+        const cleanName = (nameInput.value || progress.playerName || 'Driver').trim().slice(0, 16) || 'Driver';
+        progress.playerName = cleanName;
+        saveProgress();
+
+        lastRun.submitted = true;
+        nameInput.disabled = true;
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'SAVING...';
+
+        const entry = {
+          uid: fbUser ? fbUser.uid : localPlayerId,
+          name: cleanName,
+          score: Math.floor(lastRun.score || 0),
+          coins: Math.floor(lastRun.coins || 0),
+          time: Math.floor(lastRun.time || 0),
+          createdAt: Date.now()
+        };
+
+        let savedToCloud = false;
+        if (fbReady && fbDb && fbUser && fbCollectionRef && fbAddDoc) {
+          try {
+            await fbAddDoc(fbCollectionRef, entry);
+            savedToCloud = true;
+          } catch (e) {
+            fbReady = false;
+          }
+        }
+        if (!savedToCloud) {
+          leaderboardEntries.push(entry);
+          saveLocalLeaderboard(leaderboardEntries);
+        }
+
+        sound.playPurchase();
+        submitBtn.textContent = 'SUBMITTED';
+        badge.textContent = savedToCloud ? 'Cloud Saved!' : 'Submitted!';
+        badge.classList.add('visible');
+
+        if (!leaderboardOverlay.classList.contains('hidden')) renderLeaderboard();
+      }
+
+      async function initFirebaseNonBlocking() {
+        try {
+          const rawConfig = typeof __firebase_config !== 'undefined'
+            ? __firebase_config
+            : (typeof window.__firebase_config !== 'undefined'
+                ? window.__firebase_config
+                : GITHUB_FIREBASE_CONFIG);
+
+          if (!rawConfig) {
+            fbReady = false;
+            updateVersusTransportUI();
+            return;
+          }
+
+          const cfg = typeof rawConfig === 'string' ? JSON.parse(rawConfig) : rawConfig;
+          if (!cfg || !cfg.apiKey || !cfg.projectId) {
+            fbReady = false;
+            updateVersusTransportUI();
+            return;
+          }
+
+          fbAppId = typeof __app_id !== 'undefined' && __app_id
+            ? String(__app_id)
+            : (typeof window.__app_id !== 'undefined' && window.__app_id
+                ? String(window.__app_id)
+                : 'orbtl-drift');
+
+          const initialToken = typeof __initial_auth_token !== 'undefined'
+            ? __initial_auth_token
+            : (typeof window.__initial_auth_token !== 'undefined' ? window.__initial_auth_token : null);
+
+          const appMod = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js');
+          const authMod = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js');
+          const fsMod = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
+
+          const app = appMod.initializeApp(cfg);
+          const auth = authMod.getAuth(app);
+
+          // RULE 3: Authenticate FIRST before any Firestore read/write
+          const cred = initialToken
+            ? await authMod.signInWithCustomToken(auth, initialToken)
+            : await authMod.signInAnonymously(auth);
+
+          fbUser = cred.user;
+          if (!fbUser) {
+            fbReady = false;
+            updateVersusTransportUI();
+            return;
+          }
+
+          fbDb = fsMod.getFirestore(app);
+          fbFs = {
+            collection: fsMod.collection,
+            doc: fsMod.doc,
+            getDoc: fsMod.getDoc,
+            setDoc: fsMod.setDoc,
+            updateDoc: fsMod.updateDoc,
+            addDoc: fsMod.addDoc,
+            onSnapshot: fsMod.onSnapshot
+          };
+
+          // RULE 1: Strict /artifacts/{appId}/public/data/{collectionName} paths
+          fbCollectionRef = fbFs.collection(fbDb, 'artifacts', fbAppId, 'public', 'data', 'drift_leaderboard');
+          fbRoomsColRef = fbFs.collection(fbDb, 'artifacts', fbAppId, 'public', 'data', 'drift_rooms');
+          fbAddDoc = fbFs.addDoc;
+          fbReady = true;
+          fbErrorMsg = '';
+          updateVersusTransportUI();
+
+          // RULE 2: Simple collection listener (sort/filter in JS memory)
+          fbFs.onSnapshot(
+            fbCollectionRef,
+            function (snap) {
+              fbReady = true;
+              const rows = [];
+              snap.forEach(function (docSnap) {
+                const d = docSnap.data();
+                if (d) rows.push(d);
+              });
+              leaderboardEntries = rows;
+              if (!leaderboardOverlay.classList.contains('hidden')) renderLeaderboard();
+            },
+            function (err) {
+              fbReady = false;
+              fbErrorMsg = (err && err.code) || 'permission-denied';
+              leaderboardEntries = loadLocalLeaderboard();
+              if (!leaderboardOverlay.classList.contains('hidden')) renderLeaderboard();
+              updateVersusTransportUI();
+            }
+          );
+        } catch (e) {
+          fbReady = false;
+          fbErrorMsg = (e && (e.code || e.message)) || 'unavailable';
+          updateVersusTransportUI();
+        }
+      }
+
+      // ======================================================================
+      // 13. 1V1 BATTLE (CLOUD RELAY VIA FIRESTORE + AUTOMATIC PEERJS FALLBACK)
+      // ======================================================================
+      function isFirebaseMultiplayerReady() {
+        return !!(fbReady && fbUser && fbDb && fbFs && fbRoomsColRef);
+      }
+
+      function updateVersusTransportUI() {
+        const pill = document.getElementById('vs-transport-pill');
+        const uidNote = document.getElementById('vs-uid-note');
+        if (pill) {
+          if (isFirebaseMultiplayerReady()) {
+            pill.textContent = '● Cloud Relay Active (Works on Any Network)';
+            pill.classList.add('cloud');
+          } else if (fbErrorMsg) {
+            pill.textContent = 'PeerJS Fallback (Cloud Error: ' + fbErrorMsg + ')';
+            pill.classList.remove('cloud');
+          } else {
+            pill.textContent = 'PeerJS Fallback (Add Firebase Config for Any Network)';
+            pill.classList.remove('cloud');
+          }
+        }
+        if (uidNote) {
+          const activeId = fbUser ? fbUser.uid : localPlayerId;
+          uidNote.textContent = 'Player ID: ' + activeId;
+        }
+      }
+
+      function setVersusStatus(msg, cls) {
+        const el = document.getElementById('vs-lobby-status');
+        el.textContent = msg;
+        el.className = 'vs-status' + (cls ? ' ' + cls : '');
+      }
+
+      function ensurePeerLoaded(callback) {
+        if (typeof window.Peer !== 'undefined') {
+          callback(true);
+          return;
+        }
+        setVersusStatus('Loading backup multiplayer library...', '');
+        const script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+        script.onload = function () { callback(typeof window.Peer !== 'undefined'); };
+        script.onerror = function () { callback(false); };
+        document.head.appendChild(script);
+      }
+
+      function openVersusModal(returnTo) {
+        sound.init();
+        modalReturnState = returnTo || (gameState === 'GAMEOVER' ? 'GAMEOVER' : 'START');
+        hideAllModals();
+        document.getElementById('vs-name-input').value = progress.playerName || 'Driver';
+        updateVersusTransportUI();
+        versusOverlay.classList.remove('hidden');
+      }
+
+      function clearVsTimeout() {
+        if (vsConnectTimeout) {
+          clearTimeout(vsConnectTimeout);
+          vsConnectTimeout = null;
+        }
+      }
+
+      function cleanupVersus() {
+        clearVsTimeout();
+        isVersusMode = false;
+        vsHud.classList.remove('active');
+        driftView.classList.remove('versus-active');
+
+        // Clean up Firestore room listener and mark room closed if we were inside one
+        if (vsRoomUnsub) {
+          try { vsRoomUnsub(); } catch (e) {}
+          vsRoomUnsub = null;
+        }
+        if (vsRoomDocRef && isFirebaseMultiplayerReady()) {
+          const closingRef = vsRoomDocRef;
+          fbFs.updateDoc(closingRef, {
+            status: 'closed',
+            updatedAt: Date.now()
+          }).catch(function () {});
+        }
+        vsRoomDocRef = null;
+        vsOpponentJoined = false;
+        vsLastSeenRoundId = 0;
+        vsLastSyncedKey = '';
+        vsTransport = 'none';
+
+        // Clean up PeerJS fallback
+        if (vsConn) {
+          try { vsConn.close(); } catch (e) {}
+          vsConn = null;
+        }
+        if (vsPeer) {
+          try { vsPeer.destroy(); } catch (e) {}
+          vsPeer = null;
+        }
+        vsRoomCode = '';
+        vsIsHost = false;
+        const startBtn = document.getElementById('vs-start-match-btn');
+        startBtn.style.display = 'none';
+        startBtn.disabled = false;
+        document.getElementById('vs-host-code-area').style.display = 'none';
+        document.getElementById('vs-copy-btn').disabled = true;
+        setVersusStatus('Create a room or enter your friend\'s code.', '');
+      }
+
+      function sendVersusMsg(payload) {
+        if (vsTransport === 'firebase') {
+          if (!isFirebaseMultiplayerReady() || !vsRoomDocRef || !fbUser) return;
+          const role = vsIsHost ? 'host' : 'guest';
+          const s = Math.floor(payload.score || 0);
+          const j = payload.jukes || 0;
+          const sm = payload.smashes || 0;
+          const w = payload.wrecks || 0;
+          const key = s + '|' + j + '|' + sm + '|' + w + '|' + payload.type;
+          if (payload.type === 'score' && key === vsLastSyncedKey) return;
+          vsLastSyncedKey = key;
+
+          const patch = { updatedAt: Date.now() };
+          patch[role + '.score'] = s;
+          patch[role + '.jukes'] = j;
+          patch[role + '.smashes'] = sm;
+          patch[role + '.wrecks'] = w;
+          patch[role + '.updatedAt'] = Date.now();
+          if (payload.type === 'finish') {
+            patch[role + '.finished'] = true;
+          }
+          fbFs.updateDoc(vsRoomDocRef, patch).catch(function () {});
+          return;
+        }
+
+        if (vsConn && vsConn.open) {
+          try { vsConn.send(payload); } catch (e) {}
+        }
+      }
+
+      function generateRoomCode() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+        let out = '';
+        for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+        return out;
+      }
+
+      function saveVersusName() {
+        const inp = document.getElementById('vs-name-input');
+        const clean = (inp.value || 'Driver').trim().slice(0, 16) || 'Driver';
+        progress.playerName = clean;
+        saveProgress();
+        return clean;
+      }
+
+      function handleFirestoreRoomSnapshot(snap) {
+        if (!snap.exists()) {
+          if (isVersusMode && gameState === 'PLAYING') {
+            addPopup(player.x, player.y - 36, 'OPPONENT LEFT ROOM', '#fb7185', 1.2);
+            vsRemoteFinished = true;
+            if (vsLocalFinished) showVersusResult();
+          }
+          setVersusStatus('Room was closed.', 'err');
+          document.getElementById('vs-res-status').textContent = 'Room was closed.';
+          return;
+        }
+
+        const data = snap.data();
+        if (!data) return;
+
+        if (data.status === 'closed') {
+          if (isVersusMode && gameState === 'PLAYING') {
+            addPopup(player.x, player.y - 36, 'OPPONENT DISCONNECTED', '#fb7185', 1.2);
+            vsRemoteFinished = true;
+            if (vsLocalFinished) showVersusResult();
+          }
+          setVersusStatus('Opponent left the room.', 'err');
+          document.getElementById('vs-res-status').textContent = 'Opponent left the room.';
+          return;
+        }
+
+        const opp = vsIsHost ? data.guest : data.host;
+        if (opp && opp.uid) {
+          vsOpponentJoined = true;
+          vsOpponent.name = String(opp.name || 'Rival').slice(0, 16);
+          vsOpponent.score = Math.floor(opp.score || 0);
+          vsOpponent.jukes = opp.jukes || 0;
+          vsOpponent.smashes = opp.smashes || 0;
+          vsOpponent.wrecks = opp.wrecks || 0;
+          document.getElementById('vs-hud-opp-name').textContent = vsOpponent.name;
+
+          if (!isVersusMode && !versusOverlay.classList.contains('hidden')) {
+            if (vsIsHost) {
+              document.getElementById('vs-start-match-btn').style.display = 'block';
+              setVersusStatus(vsOpponent.name + ' joined! Press START 60s MATCH.', 'ok');
+            } else {
+              setVersusStatus('Connected to ' + vsOpponent.name + '! Waiting for host to start...', 'ok');
+            }
+          }
+
+          if (isVersusMode) {
+            updateVersusHUD();
+            if (opp.finished && !vsRemoteFinished) {
+              vsRemoteFinished = true;
+              if (vsLocalFinished) showVersusResult();
+            }
+          }
+        }
+
+        // Synchronized match start & rematch trigger via monotonic roundId
+        const incomingRound = Number(data.roundId || 0);
+        if (data.status === 'playing' && incomingRound > vsLastSeenRoundId) {
+          vsLastSeenRoundId = incomingRound;
+          startVersusMatch();
+        }
+      }
+
+      async function createVersusRoomFirebase(attempt) {
+        if (!isFirebaseMultiplayerReady()) return createVersusRoomPeer(0);
+        cleanupVersus();
+        const myName = saveVersusName();
+        vsIsHost = true;
+        vsTransport = 'firebase';
+        vsRoomCode = generateRoomCode();
+        vsLastSeenRoundId = 0;
+
+        document.getElementById('vs-code-display').textContent = '....';
+        document.getElementById('vs-copy-btn').disabled = true;
+        document.getElementById('vs-host-code-area').style.display = 'block';
+        document.getElementById('vs-start-match-btn').style.display = 'none';
+        setVersusStatus('Creating cloud room...', '');
+
+        try {
+          const ref = fbFs.doc(fbRoomsColRef, vsRoomCode);
+          const existing = await fbFs.getDoc(ref);
+          if (existing.exists()) {
+            const old = existing.data() || {};
+            const isFresh = old.status !== 'closed' && (Date.now() - (old.updatedAt || 0)) < 7200000;
+            if (isFresh && attempt < 5) {
+              return createVersusRoomFirebase(attempt + 1);
+            }
+          }
+
+          await fbFs.setDoc(ref, {
+            code: vsRoomCode,
+            status: 'waiting',
+            roundId: 0,
+            createdAt: Date.now(),
+            updatedAt: Date.now(),
+            host: {
+              uid: fbUser.uid,
+              name: myName,
+              score: 0,
+              jukes: 0,
+              smashes: 0,
+              wrecks: 0,
+              finished: false,
+              updatedAt: Date.now()
+            },
+            guest: null
+          });
+
+          vsRoomDocRef = ref;
+          document.getElementById('vs-code-display').textContent = vsRoomCode;
+          document.getElementById('vs-copy-btn').disabled = false;
+          setVersusStatus('Cloud room ready! Share code ' + vsRoomCode + ' with your friend.', 'ok');
+
+          vsRoomUnsub = fbFs.onSnapshot(
+            ref,
+            handleFirestoreRoomSnapshot,
+            function (err) {
+              setVersusStatus('Cloud sync error (' + ((err && err.code) || 'denied') + '). Check Firestore Rules.', 'err');
+            }
+          );
+        } catch (e) {
+          vsTransport = 'none';
+          vsRoomDocRef = null;
+          setVersusStatus('Cloud room failed (' + ((e && e.code) || 'error') + '). Falling back to PeerJS...', 'err');
+          createVersusRoomPeer(0);
+        }
+      }
+
+      async function joinVersusRoomFirebase(code) {
+        if (!isFirebaseMultiplayerReady()) return joinVersusRoomPeer(code);
+        cleanupVersus();
+        const myName = saveVersusName();
+        vsIsHost = false;
+        vsTransport = 'firebase';
+        vsRoomCode = code;
+        vsLastSeenRoundId = 0;
+        setVersusStatus('Joining cloud room ' + code + '...', '');
+
+        try {
+          const ref = fbFs.doc(fbRoomsColRef, code);
+          const snap = await fbFs.getDoc(ref);
+          if (!snap.exists()) {
+            vsTransport = 'none';
+            setVersusStatus('Room ' + code + ' not found. Check the 4-letter code.', 'err');
+            return;
+          }
+          const data = snap.data() || {};
+          if (data.status === 'closed') {
+            vsTransport = 'none';
+            setVersusStatus('Room ' + code + ' has been closed by the host.', 'err');
+            return;
+          }
+          if (data.guest && data.guest.uid && data.guest.uid !== fbUser.uid && data.status !== 'waiting') {
+            vsTransport = 'none';
+            setVersusStatus('Room ' + code + ' is already full.', 'err');
+            return;
+          }
+
+          await fbFs.updateDoc(ref, {
+            guest: {
+              uid: fbUser.uid,
+              name: myName,
+              score: 0,
+              jukes: 0,
+              smashes: 0,
+              wrecks: 0,
+              finished: false,
+              updatedAt: Date.now()
+            },
+            status: 'ready',
+            updatedAt: Date.now()
+          });
+
+          vsRoomDocRef = ref;
+          vsOpponentJoined = true;
+          setVersusStatus('Connected! Waiting for host to start the 60s match...', 'ok');
+
+          vsRoomUnsub = fbFs.onSnapshot(
+            ref,
+            handleFirestoreRoomSnapshot,
+            function (err) {
+              setVersusStatus('Cloud sync error (' + ((err && err.code) || 'denied') + ').', 'err');
+            }
+          );
+        } catch (e) {
+          vsTransport = 'none';
+          vsRoomDocRef = null;
+          setVersusStatus('Could not join cloud room (' + ((e && e.code) || 'error') + '). Check Firestore Rules.', 'err');
+        }
+      }
+
+      function attachIceWatcher(conn) {
+        try {
+          if (!conn || !conn.peerConnection) return;
+          conn.peerConnection.addEventListener('iceconnectionstatechange', function () {
+            const st = conn.peerConnection ? conn.peerConnection.iceConnectionState : '';
+            if (st === 'failed') {
+              clearVsTimeout();
+              setVersusStatus('Firewall/NAT blocked direct PeerJS 1v1. Add your free Firebase config in index.html to play on any network.', 'err');
+            }
+          });
+        } catch (e) {}
+      }
+
+      function createVersusRoom(retryCount) {
+        if (isFirebaseMultiplayerReady()) {
+          createVersusRoomFirebase(typeof retryCount === 'number' ? retryCount : 0);
+        } else {
+          createVersusRoomPeer(typeof retryCount === 'number' ? retryCount : 0);
+        }
+      }
+
+      function createVersusRoomPeer(retryCount) {
+        const attempt = typeof retryCount === 'number' ? retryCount : 0;
+        ensurePeerLoaded(function (loaded) {
+          if (!loaded) {
+            setVersusStatus('PeerJS failed to load (may be blocked on this network or ad-blocker).', 'err');
+            return;
+          }
+          cleanupVersus();
+          saveVersusName();
+          vsIsHost = true;
+          vsTransport = 'peerjs';
+          vsRoomCode = generateRoomCode();
+
+          document.getElementById('vs-code-display').textContent = '....';
+          document.getElementById('vs-copy-btn').disabled = true;
+          document.getElementById('vs-host-code-area').style.display = 'block';
+          document.getElementById('vs-start-match-btn').style.display = 'none';
+          setVersusStatus('Registering room on PeerJS server...', '');
+
+          try {
+            vsPeer = new window.Peer(VS_PREFIX + vsRoomCode, PEER_CONFIG);
+
+            vsPeer.on('open', function () {
+              document.getElementById('vs-code-display').textContent = vsRoomCode;
+              document.getElementById('vs-copy-btn').disabled = false;
+              setVersusStatus('Room ready! Share code ' + vsRoomCode + ' with your friend and stay on this screen.', 'ok');
+            });
+
+            vsPeer.on('connection', function (conn) {
+              if (vsConn && vsConn.open) {
+                try { conn.close(); } catch (e) {}
+                return;
+              }
+              vsConn = conn;
+              setupVersusConnection(conn);
+              attachIceWatcher(conn);
+            });
+
+            vsPeer.on('disconnected', function () {
+              if (vsPeer && !vsPeer.destroyed) {
+                setVersusStatus('Reconnecting to signaling server...', '');
+                try { vsPeer.reconnect(); } catch (e) {}
+              }
+            });
+
+            vsPeer.on('error', function (err) {
+              if (err && err.type === 'unavailable-id' && attempt < 4) {
+                createVersusRoomPeer(attempt + 1);
+                return;
+              }
+              setVersusStatus('Room error (' + ((err && err.type) || 'unavailable') + '). Check your connection or add Firebase config.', 'err');
+            });
+          } catch (e) {
+            setVersusStatus('Unable to create room.', 'err');
+          }
+        });
+      }
+
+      function joinVersusRoom() {
+        const code = (document.getElementById('vs-join-input').value || '').trim().toUpperCase();
+        if (code.length !== 4) {
+          setVersusStatus('Enter a valid 4-letter room code.', 'err');
+          return;
+        }
+        if (isFirebaseMultiplayerReady()) {
+          joinVersusRoomFirebase(code);
+        } else {
+          joinVersusRoomPeer(code);
+        }
+      }
+
+      function joinVersusRoomPeer(code) {
+        ensurePeerLoaded(function (loaded) {
+          if (!loaded) {
+            setVersusStatus('PeerJS failed to load (may be blocked on this network or ad-blocker).', 'err');
+            return;
+          }
+          cleanupVersus();
+          saveVersusName();
+          vsIsHost = false;
+          vsTransport = 'peerjs';
+          vsRoomCode = code;
+          setVersusStatus('Connecting to room ' + code + '...', '');
+
+          vsConnectTimeout = setTimeout(function () {
+            if (!vsConn || !vsConn.open) {
+              setVersusStatus('Connection timed out. Make sure the host kept the lobby open. Strict Wi-Fi/cellular needs the free Firebase config in index.html.', 'err');
+            }
+          }, 12000);
+
+          try {
+            vsPeer = new window.Peer(PEER_CONFIG);
+            vsPeer.on('open', function () {
+              const conn = vsPeer.connect(VS_PREFIX + code, { reliable: true, serialization: 'json' });
+              vsConn = conn;
+              setupVersusConnection(conn);
+              attachIceWatcher(conn);
+            });
+            vsPeer.on('error', function (err) {
+              clearVsTimeout();
+              const t = (err && err.type) || 'error';
+              if (t === 'peer-unavailable') {
+                setVersusStatus('Room ' + code + ' not found. Check the 4-letter code and ensure the host has the room open.', 'err');
+              } else {
+                setVersusStatus('Could not join room ' + code + ' (' + t + ').', 'err');
+              }
+            });
+          } catch (e) {
+            clearVsTimeout();
+            setVersusStatus('Unable to connect.', 'err');
+          }
+        });
+      }
+
+      async function launchVersusMatch() {
+        if (vsTransport === 'firebase') {
+          if (!isFirebaseMultiplayerReady() || !vsRoomDocRef || !vsOpponentJoined) return;
+          const startBtn = document.getElementById('vs-start-match-btn');
+          startBtn.disabled = true;
+          const nextRoundId = vsLastSeenRoundId + 1;
+          vsLastSeenRoundId = nextRoundId;
+          try {
+            await fbFs.updateDoc(vsRoomDocRef, {
+              status: 'playing',
+              roundId: nextRoundId,
+              updatedAt: Date.now(),
+              'host.score': 0,
+              'host.jukes': 0,
+              'host.smashes': 0,
+              'host.wrecks': 0,
+              'host.finished': false,
+              'guest.score': 0,
+              'guest.jukes': 0,
+              'guest.smashes': 0,
+              'guest.wrecks': 0,
+              'guest.finished': false
+            });
+            startVersusMatch();
+          } catch (e) {
+            vsLastSeenRoundId = Math.max(0, nextRoundId - 1);
+            setVersusStatus('Could not start match (' + ((e && e.code) || 'error') + ').', 'err');
+          } finally {
+            startBtn.disabled = false;
+          }
+          return;
+        }
+
+        if (vsConn && vsConn.open) {
+          sendVersusMsg({ type: 'start' });
+          startVersusMatch();
+        }
+      }
+
+      function setupVersusConnection(conn) {
+        conn.on('open', function () {
+          clearVsTimeout();
+          vsOpponentJoined = true;
+          sendVersusMsg({ type: 'hello', name: progress.playerName || 'Driver' });
+          if (vsIsHost) {
+            document.getElementById('vs-start-match-btn').style.display = 'block';
+            setVersusStatus('Opponent connected! Press START 60s MATCH.', 'ok');
+          } else {
+            setVersusStatus('Connected! Waiting for host to start the 60s match...', 'ok');
+          }
+        });
+
+        conn.on('error', function (err) {
+          clearVsTimeout();
+          setVersusStatus('Connection error: ' + ((err && err.type) || 'dropped'), 'err');
+        });
+
+        conn.on('data', function (data) {
+          if (!data || typeof data !== 'object') return;
+          if (data.type === 'hello') {
+            vsOpponent.name = String(data.name || 'Rival').slice(0, 16);
+            document.getElementById('vs-hud-opp-name').textContent = vsOpponent.name;
+            if (vsIsHost) {
+              setVersusStatus(vsOpponent.name + ' joined! Press START 60s MATCH.', 'ok');
+            } else {
+              setVersusStatus('Connected to ' + vsOpponent.name + '! Waiting for start...', 'ok');
+            }
+          } else if (data.type === 'start') {
+            startVersusMatch();
+          } else if (data.type === 'score') {
+            vsOpponent.score = Math.floor(data.score || 0);
+            vsOpponent.jukes = data.jukes || 0;
+            vsOpponent.smashes = data.smashes || 0;
+            vsOpponent.wrecks = data.wrecks || 0;
+            updateVersusHUD();
+          } else if (data.type === 'finish') {
+            vsOpponent.score = Math.floor(data.score || 0);
+            vsOpponent.jukes = data.jukes || 0;
+            vsOpponent.smashes = data.smashes || 0;
+            vsOpponent.wrecks = data.wrecks || 0;
+            vsRemoteFinished = true;
+            updateVersusHUD();
+            if (vsLocalFinished) showVersusResult();
+          }
+        });
+
+        conn.on('close', function () {
+          clearVsTimeout();
+          vsOpponentJoined = false;
+          if (isVersusMode && gameState === 'PLAYING') {
+            addPopup(player.x, player.y - 36, 'OPPONENT DISCONNECTED', '#fb7185', 1.2);
+            vsRemoteFinished = true;
+            if (vsLocalFinished) showVersusResult();
+          }
+          setVersusStatus('Opponent disconnected.', 'err');
+          document.getElementById('vs-res-status').textContent = 'Opponent disconnected.';
+        });
+      }
+
+      function updateVersusHUD() {
+        const timerEl = document.getElementById('vs-hud-timer');
+        const sec = Math.ceil(vsTimeLeft);
+        timerEl.textContent = sec;
+        timerEl.classList.toggle('urgent', sec <= 10);
+        document.getElementById('vs-hud-you-score').textContent = Math.floor(score).toLocaleString();
+        document.getElementById('vs-hud-opp-score').textContent = Math.floor(vsOpponent.score).toLocaleString();
+      }
+
+      function finishVersusMatch() {
+        if (vsLocalFinished) return;
+        vsLocalFinished = true;
+        gameState = 'GAMEOVER';
+        sound.updateScreech(0);
+        updateEdgeHighlights();
+
+        sendVersusMsg({
+          type: 'finish',
+          score: Math.floor(score),
+          jukes: totalJukes,
+          smashes: totalSmashes,
+          wrecks: vsWrecks
+        });
+        showVersusResult();
+      }
+
+      function showVersusResult() {
+        const myScore = Math.floor(score);
+        const oppScore = Math.floor(vsOpponent.score);
+        const won = myScore > oppScore;
+        const tie = myScore === oppScore;
+        const baseCoins = Math.floor(myScore / 10);
+
+        // Wait until remote score is locked before paying out the +50 win bonus
+        if (vsRemoteFinished && !vsRewardGranted) {
+          vsRewardGranted = true;
+          const bonus = won ? 50 : 0;
+          const totalEarned = baseCoins + bonus;
+          progress.coins += totalEarned;
+          if (myScore > progress.bestScore) progress.bestScore = myScore;
+          saveProgress();
+          updateCoinDisplays();
+
+          document.getElementById('vs-res-coins').textContent = '+' + totalEarned.toLocaleString() + ' Coins Earned!';
+          document.getElementById('vs-res-coins-sub').textContent = won
+            ? 'Score Coins (' + baseCoins + ') + 50 Win Bonus!'
+            : '1 Coin per 10 Points (+50 Win Bonus for winner)';
+        } else if (!vsRemoteFinished) {
+          document.getElementById('vs-res-coins').textContent = '+' + baseCoins.toLocaleString() + ' Coins (calculating bonus...)';
+          document.getElementById('vs-res-coins-sub').textContent = 'Finalizing once your opponent finishes their run.';
+        }
+
+        const titleEl = document.getElementById('vs-res-title');
+        if (won) {
+          titleEl.textContent = 'YOU WIN!';
+          titleEl.style.background = 'linear-gradient(135deg, #4ade80, #facc15)';
+        } else if (tie) {
+          titleEl.textContent = 'TIE MATCH!';
+          titleEl.style.background = 'linear-gradient(135deg, #38bdf8, #c084fc)';
+        } else {
+          titleEl.textContent = 'YOU LOSE!';
+          titleEl.style.background = 'linear-gradient(135deg, #fb7185, #f97316)';
+        }
+        titleEl.style.webkitBackgroundClip = 'text';
+        titleEl.style.backgroundClip = 'text';
+        titleEl.style.webkitTextFillColor = 'transparent';
+
+        document.getElementById('vs-card-you').classList.toggle('winner', won);
+        document.getElementById('vs-card-opp').classList.toggle('winner', !won && !tie);
+
+        document.getElementById('vs-res-you-name').textContent = progress.playerName || 'YOU';
+        document.getElementById('vs-res-you-score').textContent = myScore.toLocaleString();
+        document.getElementById('vs-res-you-meta').innerHTML =
+          'Jukes: ' + totalJukes + ' • Smashes: ' + totalSmashes + '<br>Wrecks: ' + vsWrecks;
+
+        document.getElementById('vs-res-opp-name').textContent = vsOpponent.name || 'RIVAL';
+        document.getElementById('vs-res-opp-score').textContent = oppScore.toLocaleString();
+        document.getElementById('vs-res-opp-meta').innerHTML =
+          'Jukes: ' + vsOpponent.jukes + ' • Smashes: ' + vsOpponent.smashes + '<br>Wrecks: ' + vsOpponent.wrecks;
+
+        document.getElementById('vs-res-status').textContent = vsRemoteFinished
+          ? 'Final scores locked!'
+          : 'Waiting for opponent\'s final score...';
+
+        vsResultOverlay.classList.remove('hidden');
+      }
+
+      // ======================================================================
+      // 14. INPUT & BUTTON EVENT LISTENERS
+      // ======================================================================
+      function handleCanvasTouch(e) {
+        if (!isDriftOpen || gameState !== 'PLAYING') return;
+        e.preventDefault();
+        sound.init();
+        let left = false;
+        let right = false;
+        const half = vw * 0.5;
+        for (let i = 0; i < e.touches.length; i++) {
+          if (e.touches[i].clientX < half) left = true;
+          else right = true;
+        }
+        input.touchLeft = left;
+        input.touchRight = right;
+        updateEdgeHighlights();
+      }
+
+      canvas.addEventListener('touchstart', handleCanvasTouch, { passive: false });
+      canvas.addEventListener('touchmove', handleCanvasTouch, { passive: false });
+      canvas.addEventListener('touchend', handleCanvasTouch, { passive: false });
+      canvas.addEventListener('touchcancel', function () {
+        input.touchLeft = false;
+        input.touchRight = false;
+        updateEdgeHighlights();
+      });
+
+      canvas.addEventListener('mousedown', function (e) {
+        if (!isDriftOpen || gameState !== 'PLAYING') return;
+        sound.init();
+        if (e.clientX < vw * 0.5) { input.mouseLeft = true; input.mouseRight = false; }
+        else { input.mouseRight = true; input.mouseLeft = false; }
+        updateEdgeHighlights();
+      });
+
+      window.addEventListener('mousemove', function (e) {
+        if (!isDriftOpen || gameState !== 'PLAYING' || (!input.mouseLeft && !input.mouseRight)) return;
+        if (e.clientX < vw * 0.5) { input.mouseLeft = true; input.mouseRight = false; }
+        else { input.mouseRight = true; input.mouseLeft = false; }
+        updateEdgeHighlights();
+      });
+
+      window.addEventListener('mouseup', function () {
+        if (!isDriftOpen) return;
+        input.mouseLeft = false;
+        input.mouseRight = false;
+        updateEdgeHighlights();
+      });
+
+      window.addEventListener('keydown', function (e) {
+        if (!isDriftOpen) return;
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+          input.leftKey = true;
+          updateEdgeHighlights();
+        } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+          input.rightKey = true;
+          updateEdgeHighlights();
+        }
+      });
+
+      window.addEventListener('keyup', function (e) {
+        if (!isDriftOpen) return;
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+          input.leftKey = false;
+          updateEdgeHighlights();
+        } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+          input.rightKey = false;
+          updateEdgeHighlights();
+        }
+      });
+
+      // Open / Close DRIFT Overlay
+      if (openDriftBtn) openDriftBtn.addEventListener('click', openDrift);
+      document.getElementById('drift-lobby-btn').addEventListener('click', closeDrift);
+      document.getElementById('drift-start-lobby-btn').addEventListener('click', closeDrift);
+      document.getElementById('drift-go-lobby-btn').addEventListener('click', closeDrift);
+
+      document.getElementById('start-btn').addEventListener('click', startGame);
+      document.getElementById('restart-btn').addEventListener('click', startGame);
+      document.getElementById('start-shop-btn').addEventListener('click', function () { openShop('START'); });
+      document.getElementById('go-shop-btn').addEventListener('click', function () { openShop('GAMEOVER'); });
+      document.getElementById('start-lb-btn').addEventListener('click', function () { openLeaderboard('START'); });
+      document.getElementById('go-lb-btn').addEventListener('click', function () { openLeaderboard('GAMEOVER'); });
+      document.getElementById('start-vs-btn').addEventListener('click', function () { openVersusModal('START'); });
+      document.getElementById('go-vs-btn').addEventListener('click', function () { openVersusModal('GAMEOVER'); });
+
+      document.getElementById('close-shop-btn').addEventListener('click', returnFromModal);
+      document.getElementById('close-lb-btn').addEventListener('click', returnFromModal);
+      document.getElementById('close-vs-btn').addEventListener('click', function () {
+        cleanupVersus();
+        returnFromModal();
+      });
+
+      document.getElementById('shop-tab-packs').addEventListener('click', function () { switchShopTab('packs'); });
+      document.getElementById('shop-tab-trails').addEventListener('click', function () { switchShopTab('trails'); });
+      document.getElementById('roll-trail-btn').addEventListener('click', rollTrail);
+
+      document.getElementById('submit-score-btn').addEventListener('click', submitCurrentScore);
+      const lbTabs = driftView.querySelectorAll('.lb-tab');
+      for (let i = 0; i < lbTabs.length; i++) {
+        lbTabs[i].addEventListener('click', function () {
+          lbSortKey = this.dataset.sort;
+          for (let j = 0; j < lbTabs.length; j++) {
+            lbTabs[j].classList.toggle('active', lbTabs[j] === this);
+          }
+          renderLeaderboard();
+        });
+      }
+
+      document.getElementById('vs-create-btn').addEventListener('click', function () { createVersusRoom(0); });
+      document.getElementById('vs-join-btn').addEventListener('click', joinVersusRoom);
+      document.getElementById('vs-join-input').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          joinVersusRoom();
+        }
+      });
+      document.getElementById('vs-copy-btn').addEventListener('click', function () {
+        if (!vsRoomCode) return;
+        try {
+          const tmp = document.createElement('textarea');
+          tmp.value = vsRoomCode;
+          tmp.style.position = 'fixed';
+          tmp.style.opacity = '0';
+          document.body.appendChild(tmp);
+          tmp.select();
+          document.execCommand('copy');
+          document.body.removeChild(tmp);
+          setVersusStatus('Room code ' + vsRoomCode + ' copied!', 'ok');
+        } catch (e) {}
+      });
+      document.getElementById('vs-start-match-btn').addEventListener('click', function () {
+        launchVersusMatch();
+      });
+      document.getElementById('vs-rematch-btn').addEventListener('click', function () {
+        const canRematch = (vsTransport === 'firebase' && isFirebaseMultiplayerReady() && vsRoomDocRef && vsOpponentJoined)
+          || (vsConn && vsConn.open);
+        if (canRematch) {
+          launchVersusMatch();
+        } else {
+          cleanupVersus();
+          openVersusModal('START');
+        }
+      });
+      document.getElementById('vs-leave-btn').addEventListener('click', function () {
+        cleanupVersus();
+        gameState = 'START';
+        hideAllModals();
+        startOverlay.classList.remove('hidden');
+      });
+
+      document.getElementById('mute-btn').addEventListener('click', function () {
+        sound.init();
+        const nextMuted = !sound.muted;
+        sound.setMuted(nextMuted);
+        document.getElementById('mute-icon-on').style.display = nextMuted ? 'none' : 'block';
+        document.getElementById('mute-icon-off').style.display = nextMuted ? 'block' : 'none';
+      });
+
+      window.addEventListener('resize', function () {
+        if (isDriftOpen) resizeCanvas();
+      });
+
+      // ======================================================================
+      // 15. MAIN ANIMATION LOOP & INITIALIZATION
+      // ======================================================================
+      function gameLoop(ts) {
+        if (!isDriftOpen) {
+          driftRafId = null;
+          return;
+        }
+        if (!lastTime) lastTime = ts;
+        const dt = Math.min(0.05, Math.max(0.001, (ts - lastTime) / 1000));
+        lastTime = ts;
+        update(dt);
+        render();
+        driftRafId = requestAnimationFrame(gameLoop);
+      }
+
+      window.addEventListener('load', function () {
+        applyTheme(progress.equipped);
+        activeTrail = TRAILS[progress.equippedTrail] || TRAILS.default;
+        updateCoinDisplays();
+        updateHUD();
+        spawnInitialCones();
+        spawnInitialPowerups();
+        initFirebaseNonBlocking();
       });
     })();
   </script>
