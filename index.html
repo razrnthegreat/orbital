@@ -8,7 +8,7 @@
   <!-- Load Inter font for clean geometric sans-serif typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
 
   <!-- Load Tailwind CSS for responsive layout and utility styling -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -18,6 +18,8 @@
         extend: {
           fontFamily: {
             sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            pixel: ['"Press Start 2P"', 'monospace'],
+            display: ['"Silkscreen"', '"Press Start 2P"', 'monospace'],
           },
           colors: {
             cream: '#F6F1E7',
@@ -202,6 +204,267 @@
       box-shadow: 0 14px 30px -12px rgba(17, 17, 17, 0.12);
     }
 
+    /* ==========================================================================
+       Embedded Rivillion Game (Scoped Roblox Rivals Arena + Krillion Pixel Theme)
+       ========================================================================== */
+    #rivillion-view {
+      --sky-top: #1d74e8;
+      --sky-mid: #53b3ff;
+      --sky-low: #bfe7ff;
+      --panel-dark: #151922;
+      --panel-mid: #1f2633;
+      --team-blue: #2563eb;
+      --team-red: #ef4444;
+      --rivals-green: #22c55e;
+      --rivals-gold: #facc15;
+      background-color: var(--sky-top);
+      color: #ffffff;
+      font-family: 'Silkscreen', ui-monospace, monospace;
+      -webkit-font-smoothing: none;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    #rivillion-view * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Crisp pixel SVG / canvas rendering */
+    #rivillion-view svg,
+    #rivillion-view canvas {
+      image-rendering: pixelated;
+    }
+
+    /* Sky backdrop gradient behind the blocky Arena SVG */
+    .rivals-sky {
+      background: linear-gradient(180deg, #1b6ce0 0%, #48a7ff 52%, #a8dcff 100%);
+    }
+
+    /* Bold Roblox Rivals + pixel outline text */
+    .pixel-outline {
+      text-shadow:
+        3px 3px 0 #000000,
+        -2px -2px 0 #000000,
+        2px -2px 0 #000000,
+        -2px 2px 0 #000000,
+        0px 3px 0 #000000;
+    }
+
+    .pixel-outline-sm {
+      text-shadow:
+        2px 2px 0 #000000,
+        -1px -1px 0 #000000,
+        1px -1px 0 #000000,
+        -1px 1px 0 #000000;
+    }
+
+    /* Particle celebration canvas inside Rivillion */
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    /* Stepped pixel shimmer for "RIVILLION" title */
+    .rivillion-shimmer {
+      background: linear-gradient(
+        110deg,
+        #38bdf8 0%,
+        #a855f7 25%,
+        #f472b6 50%,
+        #facc15 75%,
+        #38bdf8 100%
+      );
+      background-size: 240% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(3px 3px 0 #000000);
+      animation: shimmerMove 2.8s steps(18) infinite;
+    }
+
+    @keyframes shimmerMove {
+      0% { background-position: 120% 50%; }
+      100% { background-position: -120% 50%; }
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes shakeErr {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    @keyframes blinkUrgent {
+      0%, 100% { background-color: #dc2626; }
+      50% { background-color: #991b1b; }
+    }
+
+    .animate-pop {
+      animation: popIn 0.28s steps(6) forwards;
+    }
+
+    .animate-shake {
+      animation: shakeErr 0.32s steps(5);
+    }
+
+    .timer-urgent {
+      animation: blinkUrgent 0.55s steps(2) infinite;
+    }
+
+    /* Blocky Roblox Rivals UI card with thick black border & hard pixel drop shadow */
+    .rivals-card {
+      background: linear-gradient(180deg, #1d2330 0%, #131720 100%);
+      border: 4px solid #000000;
+      box-shadow:
+        inset 0 4px 0 rgba(255, 255, 255, 0.14),
+        inset 0 -4px 0 rgba(0, 0, 0, 0.45),
+        7px 7px 0 #000000;
+    }
+
+    .rivals-subbox {
+      background: #0f131b;
+      border: 3px solid #000000;
+      box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.45);
+    }
+
+    /* Iconic Roblox Rivals lime-green PLAY button */
+    .btn-play-rivals {
+      background: linear-gradient(180deg, #4ade80 0%, #22c55e 100%);
+      color: #ffffff;
+      border: 4px solid #000000;
+      box-shadow:
+        inset 0 4px 0 rgba(255, 255, 255, 0.42),
+        inset 0 -6px 0 #15803d,
+        5px 5px 0 #000000;
+      text-shadow: 2px 2px 0 #000000;
+      transition: transform 0.08s ease, filter 0.1s ease, box-shadow 0.08s ease;
+    }
+    .btn-play-rivals:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translate(-1px, -1px);
+      box-shadow:
+        inset 0 4px 0 rgba(255, 255, 255, 0.48),
+        inset 0 -6px 0 #15803d,
+        6px 6px 0 #000000;
+    }
+    .btn-play-rivals:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow:
+        inset 0 3px 0 rgba(255, 255, 255, 0.35),
+        inset 0 -3px 0 #15803d,
+        2px 2px 0 #000000;
+    }
+    .btn-play-rivals:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Rivals Key-Gold button */
+    .btn-gold-rivals {
+      background: linear-gradient(180deg, #fde047 0%, #eab308 100%);
+      color: #1c1300;
+      border: 4px solid #000000;
+      box-shadow:
+        inset 0 4px 0 rgba(255, 255, 255, 0.55),
+        inset 0 -6px 0 #a16207,
+        5px 5px 0 #000000;
+      transition: transform 0.08s ease, filter 0.1s ease, box-shadow 0.08s ease;
+    }
+    .btn-gold-rivals:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translate(-1px, -1px);
+      box-shadow:
+        inset 0 4px 0 rgba(255, 255, 255, 0.6),
+        inset 0 -6px 0 #a16207,
+        6px 6px 0 #000000;
+    }
+    .btn-gold-rivals:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow:
+        inset 0 3px 0 rgba(255, 255, 255, 0.4),
+        inset 0 -3px 0 #a16207,
+        2px 2px 0 #000000;
+    }
+
+    /* Rivals Blue / Cyan action button */
+    .btn-primary-rivals {
+      background: linear-gradient(180deg, #38bdf8 0%, #2563eb 100%);
+      color: #ffffff;
+      border: 4px solid #000000;
+      box-shadow:
+        inset 0 4px 0 rgba(255, 255, 255, 0.35),
+        inset 0 -6px 0 #1e3a8a,
+        5px 5px 0 #000000;
+      text-shadow: 2px 2px 0 #000000;
+      transition: transform 0.08s ease, filter 0.1s ease, box-shadow 0.08s ease;
+    }
+    .btn-primary-rivals:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translate(-1px, -1px);
+      box-shadow:
+        inset 0 4px 0 rgba(255, 255, 255, 0.42),
+        inset 0 -6px 0 #1e3a8a,
+        6px 6px 0 #000000;
+    }
+    .btn-primary-rivals:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow:
+        inset 0 3px 0 rgba(255, 255, 255, 0.3),
+        inset 0 -3px 0 #1e3a8a,
+        2px 2px 0 #000000;
+    }
+    .btn-primary-rivals:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Rivals dark blocky utility button */
+    .btn-ghost-rivals {
+      background: #232a38;
+      border: 3px solid #000000;
+      color: #f8fafc;
+      box-shadow:
+        inset 0 3px 0 rgba(255, 255, 255, 0.15),
+        inset 0 -3px 0 rgba(0, 0, 0, 0.45),
+        4px 4px 0 #000000;
+      transition: transform 0.08s ease, background-color 0.1s ease;
+    }
+    .btn-ghost-rivals:hover:not(:disabled) {
+      background: #2e374a;
+      transform: translate(-1px, -1px);
+    }
+    .btn-ghost-rivals:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.12),
+        1px 1px 0 #000000;
+    }
+
+    /* Animated pixelated rank bar fill */
+    .rank-progress-fill {
+      transition: width 0.5s steps(12);
+    }
+
+    /* Blocky toast notification (replaces alert) */
+    #rivillion-view #toast {
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    #rivillion-view #toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+      pointer-events: auto;
+    }
+
     /* Respect user's reduced motion preference */
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
@@ -251,23 +514,19 @@
   </div>
 
   <!-- ========================================================================
-       2. MAIN GAME ARCADE WEBSITE (REVEALED AFTER SPLASH)
+       2. MAIN WEBSITE / ORBTL.VIP ARCADE
        ======================================================================== -->
   <div id="main-site" class="min-h-screen flex flex-col">
-
-    <!-- Top Navigation Bar -->
-    <header class="w-full border-b border-borderwarm/80 bg-cream/90 backdrop-blur-sm sticky top-0 z-20 reveal-item" style="transition-delay: 50ms;">
-      <div class="max-w-5xl mx-auto px-5 sm:px-8 h-16 sm:h-20 flex items-center justify-between">
-        <!-- Left Brand Mark -->
-        <a href="#" class="text-xl sm:text-2xl font-extrabold tracking-[-0.04em] text-ink flex items-baseline">
+    <!-- Minimal Sticky Header -->
+    <header class="w-full border-b border-borderwarm/70 bg-cream/90 backdrop-blur-sm sticky top-0 z-30 reveal-item" style="transition-delay: 60ms;">
+      <div class="max-w-5xl mx-auto px-5 sm:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+        <a href="#" class="text-xl sm:text-2xl font-extrabold tracking-[-0.04em] text-ink inline-flex items-baseline">
           <span>orbtl</span><span class="vip-shimmer font-bold">.vip</span>
         </a>
-
-        <!-- Right Action: Replay Intro -->
         <button
           id="replay-intro-btn"
           type="button"
-          class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium text-muted border border-borderwarm bg-cardbg hover:text-ink hover:border-ink/40 transition-colors cursor-pointer"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium border border-borderwarm bg-cardbg text-muted hover:text-ink hover:border-ink/40 transition-colors cursor-pointer"
         >
           Replay Intro
         </button>
@@ -296,7 +555,7 @@
         <!-- Active Game Card: DRIFT -->
         <!-- To add a new game later, copy this entire <a> block and update the href, title, and description -->
         <a
-          href="orbtl/games/drift.html"
+          href="games/drift.html"
           class="arcade-card reveal-item group flex flex-col justify-between rounded-2xl border border-borderwarm bg-cardbg hover:bg-white hover:border-[#4f46e5]/40 p-6 sm:p-7 min-h-[210px]"
           style="transition-delay: 220ms;"
         >
@@ -318,28 +577,33 @@
           </div>
         </a>
 
-        <!-- Placeholder Card 1: Coming Soon -->
-        <div
-          class="arcade-card reveal-item flex flex-col justify-between rounded-2xl border border-dashed border-borderwarm bg-cardbg/60 hover:border-ink/25 p-6 sm:p-7 min-h-[210px]"
+        <!-- Active Game Card: Rivillion (built right into this page!) -->
+        <button
+          id="open-rivillion-btn"
+          type="button"
+          class="arcade-card reveal-item group flex flex-col justify-between text-left w-full cursor-pointer rounded-2xl border border-borderwarm bg-cardbg hover:bg-white hover:border-[#4f46e5]/40 p-6 sm:p-7 min-h-[210px]"
           style="transition-delay: 300ms;"
         >
           <div>
             <div class="flex items-center justify-between gap-4 mb-4">
-              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-cream text-muted border border-borderwarm">
-                Coming Soon
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-ink text-cream group-hover:bg-gradient-to-r group-hover:from-[#2563eb] group-hover:to-[#7c3aed] transition-all">
+                Play Now &rarr;
+              </span>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                Built-in
               </span>
             </div>
-            <h3 class="text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-ink/75 mb-2">
-              Untitled Project 01
+            <h3 class="text-xl sm:text-2xl font-bold tracking-[-0.02em] text-ink mb-2">
+              Rivillion
             </h3>
-            <p class="text-sm sm:text-base text-muted/85 leading-relaxed">
-              Currently in development. Check back soon for the next playable release.
+            <p class="text-sm sm:text-base text-muted leading-relaxed">
+              Think niche about Roblox Rivals! Beat the 25-second clock across 7 prompts to hit 1 in a Rivillion and climb to Archnemesis.
             </p>
           </div>
-          <div class="mt-6 pt-4 border-t border-borderwarm/40 text-xs font-medium text-muted/70">
-            In Progress
+          <div class="mt-6 pt-4 border-t border-borderwarm/60 text-xs font-medium text-muted">
+            Daily Trivia &bull; Unlimited Mode &bull; Play Instantly
           </div>
-        </div>
+        </button>
 
         <!-- Placeholder Card 2: Coming Soon -->
         <div
@@ -400,7 +664,448 @@
   </div>
 
   <!-- ========================================================================
-       3. INTRO ANIMATION CHOREOGRAPHY SCRIPT
+       3. EMBEDDED GAME OVERLAY: RIVILLION (ROBLOX RIVALS x KRILLION)
+       ======================================================================== -->
+  <div
+    id="rivillion-view"
+    class="hidden rivals-sky fixed inset-0 z-[60] flex flex-col overflow-y-auto overflow-x-hidden selection:bg-yellow-300 selection:text-black"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Rivillion — Roblox Rivals Trivia"
+  >
+    <!-- Pixel-Art Roblox Rivals Arena Backdrop -->
+    <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
+      <svg
+        class="w-full h-full object-cover"
+        viewBox="0 0 1200 720"
+        preserveAspectRatio="xMidYMax slice"
+        shape-rendering="crispEdges"
+      >
+        <!-- Blocky pixel clouds -->
+        <g fill="#ffffff" opacity="0.9">
+          <rect x="80" y="60" width="90" height="26" />
+          <rect x="104" y="42" width="44" height="20" />
+          <rect x="440" y="88" width="120" height="24" />
+          <rect x="468" y="66" width="60" height="24" />
+          <rect x="880" y="54" width="110" height="28" />
+          <rect x="908" y="34" width="54" height="22" />
+          <rect x="1060" y="130" width="76" height="20" />
+        </g>
+
+        <!-- Distant Arena Stadium Back Wall & Banners -->
+        <rect x="0" y="340" width="1200" height="190" fill="#cbd5e1" stroke="#0f172a" stroke-width="4" />
+        <rect x="0" y="340" width="1200" height="22" fill="#94a3b8" />
+        <!-- Blue team wall pillar -->
+        <rect x="70" y="295" width="110" height="235" fill="#e2e8f0" stroke="#0f172a" stroke-width="4" />
+        <rect x="70" y="365" width="110" height="24" fill="#2563eb" />
+        <!-- Red team wall pillar -->
+        <rect x="1020" y="295" width="110" height="235" fill="#e2e8f0" stroke="#0f172a" stroke-width="4" />
+        <rect x="1020" y="365" width="110" height="24" fill="#ef4444" />
+        <!-- Center Arena Archway -->
+        <rect x="460" y="300" width="280" height="230" fill="#e2e8f0" stroke="#0f172a" stroke-width="4" />
+        <rect x="520" y="360" width="160" height="170" fill="#334155" stroke="#0f172a" stroke-width="4" />
+        <rect x="460" y="300" width="280" height="22" fill="#facc15" stroke="#0f172a" stroke-width="3" />
+
+        <!-- Symmetrical Left (Blue) & Right (Red) Arena Cover Blocks & Ramps -->
+        <rect x="220" y="450" width="96" height="80" fill="#64748b" stroke="#0f172a" stroke-width="4" />
+        <rect x="220" y="450" width="96" height="14" fill="#2563eb" />
+        <polygon points="316,450 388,530 316,530" fill="#475569" stroke="#0f172a" stroke-width="4" />
+
+        <rect x="884" y="450" width="96" height="80" fill="#64748b" stroke="#0f172a" stroke-width="4" />
+        <rect x="884" y="450" width="96" height="14" fill="#ef4444" />
+        <polygon points="884,450 812,530 884,530" fill="#475569" stroke="#0f172a" stroke-width="4" />
+
+        <!-- Arena Floor (Blocky Rivals Concrete Tiles) -->
+        <rect x="0" y="530" width="1200" height="190" fill="#94a3b8" stroke="#0f172a" stroke-width="4" />
+        <g fill="#64748b" opacity="0.45">
+          <rect x="0" y="530" width="150" height="48" />
+          <rect x="300" y="530" width="150" height="48" />
+          <rect x="600" y="530" width="150" height="48" />
+          <rect x="900" y="530" width="150" height="48" />
+          <rect x="150" y="578" width="150" height="48" />
+          <rect x="450" y="578" width="150" height="48" />
+          <rect x="750" y="578" width="150" height="48" />
+          <rect x="1050" y="578" width="150" height="48" />
+          <rect x="0" y="626" width="150" height="94" />
+          <rect x="300" y="626" width="150" height="94" />
+          <rect x="600" y="626" width="150" height="94" />
+          <rect x="900" y="626" width="150" height="94" />
+        </g>
+        <!-- Center Arena Duel Divider & Spawn Lines -->
+        <rect x="594" y="530" width="12" height="190" fill="#ffffff" />
+        <rect x="10" y="544" width="16" height="176" fill="#2563eb" />
+        <rect x="1174" y="544" width="16" height="176" fill="#ef4444" />
+        <!-- Subtle tint scrim for crisp UI contrast -->
+        <rect x="0" y="0" width="1200" height="720" fill="#09111f" opacity="0.34" />
+      </svg>
+    </div>
+
+    <!-- Celebration Particle Canvas -->
+    <canvas id="fx-canvas"></canvas>
+
+    <!-- Blocky Toast Message Box (never uses alert) -->
+    <div
+      id="toast"
+      role="status"
+      aria-live="polite"
+      class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-3 opacity-0 pointer-events-none z-[70] px-5 py-3 bg-[#151922] border-4 border-black text-xs sm:text-sm font-display font-bold text-yellow-300 shadow-[5px_5px_0_#000]"
+    >
+      COPIED TO CLIPBOARD!
+    </div>
+
+    <!-- Top Navigation Bar (Rivals Lobby Style) -->
+    <header class="w-full max-w-5xl mx-auto px-4 sm:px-6 pt-4 pb-2 flex items-center justify-between gap-2 relative z-10">
+      <!-- Return directly to orbtl.vip arcade -->
+      <button
+        id="btn-back-lobby"
+        type="button"
+        class="btn-ghost-rivals inline-flex items-center gap-1.5 px-3 py-2 text-[11px] sm:text-xs font-display font-bold uppercase tracking-wide cursor-pointer"
+      >
+        <span>&lt;</span>
+        <span>LOBBY</span>
+      </button>
+
+      <!-- Pixel Brand Title -->
+      <div class="flex items-center gap-2 font-pixel text-sm sm:text-lg tracking-wider uppercase select-none">
+        <svg class="w-5 h-5 sm:w-6 sm:h-6 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <rect x="7" y="1" width="2" height="4" fill="#facc15" stroke="#000" stroke-width="0.6" />
+          <rect x="7" y="11" width="2" height="4" fill="#facc15" stroke="#000" stroke-width="0.6" />
+          <rect x="1" y="7" width="4" height="2" fill="#facc15" stroke="#000" stroke-width="0.6" />
+          <rect x="11" y="7" width="4" height="2" fill="#facc15" stroke="#000" stroke-width="0.6" />
+          <rect x="7" y="7" width="2" height="2" fill="#ef4444" />
+        </svg>
+        <span class="rivillion-shimmer">RIVILLION</span>
+      </div>
+
+      <!-- Sound + Help buttons -->
+      <div class="flex items-center gap-2">
+        <button
+          id="btn-how-to"
+          type="button"
+          title="How to Play"
+          aria-label="How to Play"
+          class="btn-ghost-rivals w-10 h-10 flex items-center justify-center font-pixel text-xs cursor-pointer"
+        >
+          ?
+        </button>
+        <button
+          id="btn-mute"
+          type="button"
+          title="Toggle Sound"
+          aria-label="Toggle Sound"
+          class="btn-ghost-rivals w-10 h-10 flex items-center justify-center cursor-pointer"
+        >
+          <svg id="icon-sound-on" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="icon-sound-off" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Stage -->
+    <main class="flex-1 w-full max-w-4xl mx-auto px-3 sm:px-6 py-3 sm:py-6 flex flex-col items-center justify-center relative z-10">
+
+      <!-- SCREEN 1: HOME / TITLE SCREEN -->
+      <section id="screen-home" class="w-full max-w-xl rivals-card p-5 sm:p-8 text-center animate-pop">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 bg-[#2563eb] border-[3px] border-black shadow-[3px_3px_0_#000] text-[10px] sm:text-xs font-display font-bold uppercase tracking-wider text-white mb-4">
+          <span class="w-2.5 h-2.5 bg-yellow-300 border border-black inline-block"></span>
+          <span>ROBLOX RIVALS &times; TRIVIA DUEL</span>
+        </div>
+
+        <h1 class="font-pixel text-2xl sm:text-4xl tracking-wider leading-snug mb-3">
+          <span class="rivillion-shimmer">RIVILLION</span>
+        </h1>
+
+        <p class="font-display text-slate-200 text-xs sm:text-sm max-w-md mx-auto leading-relaxed mb-5">
+          7 PROMPTS. 25 SECONDS EACH. GO NICHE TO HIT
+          <span class="text-pink-300 font-bold">1 IN A RIVILLION</span>.
+          ALL ANSWERS STAY HIDDEN UNTIL THE MATCH ENDS!
+        </p>
+
+        <!-- Blocky Rarity Tier Legend -->
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 mb-6 text-[9px] sm:text-[10px] font-display font-bold uppercase">
+          <div class="py-2 px-1 bg-[#475569] border-[3px] border-black text-white shadow-[2px_2px_0_#000]">
+            <div>DEFAULT</div>
+            <div class="text-slate-200 font-pixel text-[9px] mt-1">+10</div>
+          </div>
+          <div class="py-2 px-1 bg-[#ea580c] border-[3px] border-black text-white shadow-[2px_2px_0_#000]">
+            <div>BAITED</div>
+            <div class="text-orange-100 font-pixel text-[9px] mt-1">+15</div>
+          </div>
+          <div class="py-2 px-1 bg-[#0284c7] border-[3px] border-black text-white shadow-[2px_2px_0_#000]">
+            <div>COMMON</div>
+            <div class="text-sky-100 font-pixel text-[9px] mt-1">+30</div>
+          </div>
+          <div class="py-2 px-1 bg-[#16a34a] border-[3px] border-black text-white shadow-[2px_2px_0_#000]">
+            <div>RARE</div>
+            <div class="text-emerald-100 font-pixel text-[9px] mt-1">+60</div>
+          </div>
+          <div class="py-2 px-1 bg-[#7e22ce] border-[3px] border-black text-white shadow-[2px_2px_0_#000]">
+            <div>DEEP CUT</div>
+            <div class="text-purple-100 font-pixel text-[9px] mt-1">+85</div>
+          </div>
+          <div class="py-2 px-1 bg-gradient-to-br from-pink-500 to-yellow-400 border-[3px] border-black text-black shadow-[2px_2px_0_#000]">
+            <div>RIVILLION</div>
+            <div class="font-pixel text-[9px] mt-1">+100</div>
+          </div>
+        </div>
+
+        <!-- Mode Buttons -->
+        <div class="flex flex-col sm:flex-row gap-3 mb-5">
+          <button
+            id="btn-play-daily"
+            type="button"
+            class="btn-play-rivals flex-1 py-4 px-4 font-pixel text-[11px] sm:text-xs tracking-wider uppercase cursor-pointer inline-flex items-center justify-center gap-2"
+          >
+            <span id="daily-btn-label">DAILY DUEL #<span id="daily-number-badge">1</span></span>
+          </button>
+          <button
+            id="btn-play-unlimited"
+            type="button"
+            class="btn-gold-rivals flex-1 py-4 px-4 font-pixel text-[11px] sm:text-xs tracking-wider uppercase cursor-pointer inline-flex items-center justify-center gap-2"
+          >
+            <span>UNLIMITED</span>
+          </button>
+        </div>
+
+        <!-- Already-played daily shortcut -->
+        <div id="daily-done-banner" class="hidden mb-5 bg-[#14532d] border-[3px] border-black shadow-[3px_3px_0_#000] px-4 py-3 text-xs text-emerald-100 flex items-center justify-between gap-2">
+          <span>DAILY DONE: <strong id="daily-saved-score" class="text-yellow-300">0</strong>/700</span>
+          <button id="btn-view-daily-result" type="button" class="underline font-bold text-yellow-200 hover:text-white cursor-pointer">
+            VIEW RESULT
+          </button>
+        </div>
+
+        <!-- Player Local Stats Strip -->
+        <div class="grid grid-cols-3 gap-2 pt-4 border-t-[3px] border-black text-center">
+          <div class="rivals-subbox p-2.5">
+            <div class="text-[9px] sm:text-[10px] font-display font-bold uppercase text-slate-400">STREAK</div>
+            <div id="stat-streak" class="font-pixel text-base sm:text-lg text-yellow-300 mt-1 pixel-outline-sm">0</div>
+          </div>
+          <div class="rivals-subbox p-2.5">
+            <div class="text-[9px] sm:text-[10px] font-display font-bold uppercase text-slate-400">BEST</div>
+            <div id="stat-best" class="font-pixel text-base sm:text-lg text-sky-300 mt-1 pixel-outline-sm">0</div>
+          </div>
+          <div class="rivals-subbox p-2.5">
+            <div class="text-[9px] sm:text-[10px] font-display font-bold uppercase text-slate-400">RIVILLIONS</div>
+            <div id="stat-rivillions" class="font-pixel text-base sm:text-lg text-pink-300 mt-1 pixel-outline-sm">0</div>
+          </div>
+        </div>
+
+        <p class="mt-4 text-[10px] text-slate-400 leading-relaxed">
+          FAN-MADE TRIVIA FOR ROBLOX RIVALS. NOT AFFILIATED WITH NOSNIY GAMES OR ROBLOX.
+        </p>
+      </section>
+
+      <!-- SCREEN 2: ACTIVE GAME / RIVALS DUEL SCOREBOARD & PROMPT -->
+      <section id="screen-game" class="hidden w-full max-w-2xl flex flex-col gap-4">
+        <div class="flex flex-col gap-2">
+          <div class="grid grid-cols-[1fr_auto_1fr] items-stretch border-4 border-black shadow-[6px_6px_0_#000] overflow-hidden">
+            <div class="bg-[#2563eb] border-r-4 border-black px-3 sm:px-5 py-2.5 flex flex-col justify-center">
+              <div class="flex items-center justify-between gap-2">
+                <span id="hud-mode-badge" class="text-[9px] sm:text-[10px] font-display font-bold uppercase text-sky-100 truncate">DAILY</span>
+                <span class="text-[9px] sm:text-[10px] font-display font-bold uppercase text-yellow-300">R<span id="hud-round">1</span>/7</span>
+              </div>
+              <div class="font-pixel text-base sm:text-xl text-white pixel-outline-sm mt-1">
+                <span id="hud-score">0</span><span class="text-[10px] text-sky-100 ml-1">/700</span>
+              </div>
+            </div>
+
+            <div id="timer-pill" class="bg-[#0f131b] px-4 sm:px-6 flex flex-col items-center justify-center min-w-[76px] sm:min-w-[92px]">
+              <span class="text-[8px] sm:text-[9px] font-display font-bold text-slate-400 uppercase">TIME</span>
+              <span id="timer-text" class="font-pixel text-lg sm:text-xl text-yellow-300 tabular-nums mt-0.5">25</span>
+            </div>
+
+            <div class="bg-[#dc2626] border-l-4 border-black px-3 sm:px-5 py-2.5 flex flex-col justify-center text-right">
+              <span class="text-[9px] sm:text-[10px] font-display font-bold uppercase text-red-100">RANK</span>
+              <span id="hud-rank-label" class="font-display font-bold text-xs sm:text-sm uppercase text-white pixel-outline-sm mt-0.5 truncate">
+                UNRANKED
+              </span>
+            </div>
+          </div>
+
+          <div class="rivals-card p-3">
+            <div class="w-full h-3.5 bg-[#090c12] border-[3px] border-black overflow-hidden">
+              <div
+                id="rank-bar-fill"
+                class="rank-progress-fill h-full bg-gradient-to-r from-[#38bdf8] via-[#a855f7] to-[#facc15]"
+                style="width: 0%;"
+              ></div>
+            </div>
+            <div class="flex justify-between text-[8px] sm:text-[9px] font-display font-bold uppercase text-slate-400 mt-1.5">
+              <span>BRZ</span>
+              <span>SLV</span>
+              <span>GLD</span>
+              <span>PLT</span>
+              <span>DMD</span>
+              <span>ONX</span>
+              <span class="text-yellow-300">ARCH</span>
+            </div>
+            <div id="round-pips" class="grid grid-cols-7 gap-1.5 mt-2.5"></div>
+          </div>
+        </div>
+
+        <div id="prompt-card" class="rivals-card p-5 sm:p-7 relative overflow-hidden">
+          <div class="w-full h-2.5 bg-[#090c12] border-[3px] border-black overflow-hidden mb-4">
+            <div id="timer-bar" class="h-full bg-[#4ade80]" style="width: 100%;"></div>
+          </div>
+
+          <div class="mb-3">
+            <span id="prompt-tag" class="inline-block px-2.5 py-1 bg-[#facc15] border-[3px] border-black text-[10px] sm:text-xs font-display font-bold uppercase text-black shadow-[2px_2px_0_#000]">
+              WEAPONS
+            </span>
+          </div>
+
+          <h2 id="prompt-question" class="font-display font-bold text-lg sm:text-2xl text-white pixel-outline-sm leading-snug mb-5">
+            LOADING PROMPT...
+          </h2>
+
+          <form id="answer-form" autocomplete="off" class="flex flex-col gap-3">
+            <div class="flex flex-col sm:flex-row gap-3">
+              <input
+                id="answer-input"
+                type="text"
+                placeholder="TYPE YOUR NICHE ANSWER..."
+                maxlength="48"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                class="flex-1 px-4 py-3.5 bg-[#ffffff] border-4 border-black text-black placeholder-slate-500 font-display font-bold text-sm sm:text-base uppercase focus:outline-none focus:ring-4 focus:ring-yellow-300 shadow-[inset_0_3px_0_#cbd5e1,4px_4px_0_#000]"
+              />
+              <button
+                id="btn-submit"
+                type="submit"
+                class="btn-play-rivals px-6 py-3.5 font-pixel text-xs uppercase cursor-pointer whitespace-nowrap"
+              >
+                LOCK IN
+              </button>
+            </div>
+            <div class="flex items-center justify-between gap-2 text-[11px] font-display px-0.5">
+              <span id="input-feedback" class="text-rose-300 font-bold min-h-[16px]"></span>
+              <button id="btn-skip" type="button" class="underline text-slate-300 hover:text-yellow-300 cursor-pointer whitespace-nowrap">
+                SKIP (0)
+              </button>
+            </div>
+          </form>
+
+          <!-- Reveal Phase (Spoiler-free until Round 7 ends!) -->
+          <div id="reveal-panel" class="hidden animate-pop">
+            <div id="reveal-tier-box" class="p-5 border-4 border-black shadow-[5px_5px_0_#000] text-center mb-4">
+              <div id="reveal-tier-emoji" class="text-3xl mb-1.5">💎</div>
+              <div id="reveal-tier-name" class="font-pixel text-base sm:text-xl uppercase tracking-wide">
+                RARE
+              </div>
+              <div id="reveal-points" class="font-pixel text-2xl sm:text-3xl mt-2.5 text-white pixel-outline-sm">
+                +60 PTS
+              </div>
+              <div id="reveal-matched" class="font-display text-xs sm:text-sm text-white mt-3 font-bold">
+                YOUR PICK: —
+              </div>
+              <div id="reveal-note" class="font-display text-[11px] text-slate-200/90 mt-2"></div>
+            </div>
+
+            <div class="rivals-subbox px-4 py-3 mb-4 text-center text-[11px] sm:text-xs font-display font-bold text-yellow-300 flex items-center justify-center gap-2">
+              <span>🔒</span>
+              <span>ANSWERS STAY HIDDEN UNTIL ROUND 7 ENDS!</span>
+            </div>
+
+            <button
+              id="btn-next-round"
+              type="button"
+              class="btn-primary-rivals w-full py-4 font-pixel text-xs sm:text-sm uppercase cursor-pointer"
+            >
+              NEXT ROUND &gt;
+            </button>
+          </div>
+        </div>
+
+        <div class="text-center">
+          <button id="btn-quit-home" type="button" class="text-[11px] font-display font-bold text-white pixel-outline-sm hover:text-yellow-300 underline cursor-pointer">
+            EXIT TO RIVILLION MENU
+          </button>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: FINAL RESULTS (ALL ANSWERS REVEALED HERE!) -->
+      <section id="screen-results" class="hidden w-full max-w-2xl rivals-card p-5 sm:p-7 text-center animate-pop">
+        <div id="res-mode-label" class="inline-flex items-center px-3 py-1 bg-[#2563eb] border-[3px] border-black shadow-[3px_3px_0_#000] text-[10px] sm:text-xs font-display font-bold uppercase text-white mb-3">
+          DAILY DUEL #1
+        </div>
+
+        <h2 id="res-rank-title" class="font-pixel text-2xl sm:text-4xl tracking-wide pixel-outline mb-2">
+          DIAMOND
+        </h2>
+        <p id="res-rank-sub" class="font-display text-slate-200 text-xs sm:text-sm mb-4">
+          STRONG RIVALS KNOWLEDGE!
+        </p>
+
+        <div class="rivals-subbox py-4 px-4 mb-5">
+          <div class="text-[10px] font-display font-bold uppercase text-slate-400 mb-1">FINAL SCORE</div>
+          <div class="font-pixel text-3xl sm:text-5xl text-white pixel-outline-sm">
+            <span id="res-score">0</span><span class="text-base sm:text-xl text-slate-400 ml-1">/700</span>
+          </div>
+          <div id="res-emoji-grid" class="text-2xl sm:text-3xl tracking-widest mt-3 select-text"></div>
+        </div>
+
+        <div class="text-left mb-2 flex items-center justify-between">
+          <span class="font-pixel text-[10px] sm:text-xs text-yellow-300 pixel-outline-sm">
+            POST-MATCH ANSWERS
+          </span>
+          <span class="font-display text-[10px] text-slate-400 uppercase">TAP TO VIEW ALL</span>
+        </div>
+        <div id="res-breakdown" class="space-y-3 text-left mb-6 max-h-[420px] overflow-y-auto pr-1"></div>
+
+        <div class="flex flex-col sm:flex-row gap-3 mb-3">
+          <button
+            id="btn-share"
+            type="button"
+            class="btn-play-rivals flex-1 py-3.5 px-4 font-pixel text-[10px] sm:text-xs uppercase cursor-pointer"
+          >
+            COPY RESULT CARD
+          </button>
+          <button
+            id="btn-play-again"
+            type="button"
+            class="btn-gold-rivals flex-1 py-3.5 px-4 font-pixel text-[10px] sm:text-xs uppercase cursor-pointer"
+          >
+            PLAY UNLIMITED
+          </button>
+        </div>
+        <button id="btn-results-home" type="button" class="text-xs font-display text-slate-300 hover:text-yellow-300 underline cursor-pointer">
+          BACK TO MENU
+        </button>
+      </section>
+    </main>
+
+    <!-- How To Play Modal -->
+    <div id="modal-howto" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75">
+      <div class="w-full max-w-md rivals-card p-5 sm:p-6 animate-pop">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-pixel text-sm sm:text-base uppercase text-yellow-300 pixel-outline-sm">HOW TO PLAY</h3>
+          <button id="btn-close-howto" type="button" class="btn-ghost-rivals w-9 h-9 flex items-center justify-center font-pixel text-xs cursor-pointer">X</button>
+        </div>
+        <ul class="space-y-3 text-xs sm:text-sm font-display text-slate-200 leading-relaxed mb-5">
+          <li><strong class="text-sky-300">1. BEAT THE CLOCK:</strong> 7 Roblox Rivals prompts, 25 seconds each.</li>
+          <li><strong class="text-purple-300">2. THINK NICHE:</strong> Rarer valid answers score up to <strong>100 PTS</strong> (<span class="text-pink-300">1 IN A RIVILLION</span>).</li>
+          <li><strong class="text-orange-300">3. WATCH THE BAIT:</strong> "Clever" traps like <em>Exogun</em> or <em>Scythe</em> only score <strong>15 PTS</strong>!</li>
+          <li><strong class="text-yellow-300">4. NO SPOILERS:</strong> Actual answers and rarity lists stay locked until Round 7 finishes!</li>
+        </ul>
+        <button id="btn-got-it" type="button" class="btn-play-rivals w-full py-3 font-pixel text-xs uppercase cursor-pointer">
+          GOT IT!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       4. INTRO ANIMATION CHOREOGRAPHY SCRIPT
        ======================================================================== -->
   <script>
     (function () {
@@ -557,6 +1262,1071 @@
 
       // Allow replaying the intro anytime from the top navbar
       replayBtn.addEventListener('click', resetAndReplayIntro);
+    })();
+  </script>
+
+  <!-- ========================================================================
+       5. EMBEDDED RIVILLION GAME LOGIC, PROMPT BANK & AUDIO SYNTH
+       ======================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // ======================================================================
+      // 1. SAFE STORAGE (In-memory fallback if localStorage is blocked)
+      // ======================================================================
+      const memFallback = {};
+      const store = {
+        get(key) {
+          try { return window.localStorage.getItem(key); } catch (e) { return memFallback[key] || null; }
+        },
+        set(key, val) {
+          try { window.localStorage.setItem(key, val); } catch (e) { memFallback[key] = String(val); }
+        }
+      };
+
+      const STATS_KEY = 'rivillion_stats_v1';
+      function loadStats() {
+        const defaults = {
+          bestScore: 0,
+          streak: 0,
+          lastDailyDate: null,
+          rivillions: 0,
+          dailyResults: {}
+        };
+        try {
+          const parsed = JSON.parse(store.get(STATS_KEY) || 'null');
+          if (parsed && typeof parsed === 'object') {
+            return Object.assign(defaults, parsed);
+          }
+        } catch (e) {}
+        return defaults;
+      }
+      function saveStats() {
+        store.set(STATS_KEY, JSON.stringify(stats));
+      }
+      const stats = loadStats();
+
+      // ======================================================================
+      // 2. WEB AUDIO SYNTH (Zero external sound URLs)
+      // ======================================================================
+      let audioCtx = null;
+      let isMuted = false;
+
+      function ensureAudio() {
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return null;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+          return audioCtx;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function playTone(freq, dur, type, vol, endFreq) {
+        if (isMuted) return;
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type || 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          if (endFreq) osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + dur);
+          gain.gain.setValueAtTime(vol || 0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur);
+        } catch (e) {}
+      }
+
+      function playTick(urgent) {
+        playTone(urgent ? 920 : 620, 0.045, 'square', urgent ? 0.04 : 0.02, urgent ? 700 : 480);
+      }
+
+      function playTierSound(points) {
+        if (points === 100) {
+          playTone(523.25, 0.12, 'triangle', 0.13, 659.25);
+          setTimeout(() => playTone(659.25, 0.14, 'triangle', 0.13, 783.99), 95);
+          setTimeout(() => playTone(783.99, 0.18, 'triangle', 0.14, 1046.5), 195);
+          setTimeout(() => playTone(1046.5, 0.34, 'sine', 0.15, 1567.98), 310);
+        } else if (points === 85) {
+          playTone(493.88, 0.12, 'triangle', 0.12, 739.99);
+          setTimeout(() => playTone(739.99, 0.22, 'sine', 0.13, 987.77), 110);
+        } else if (points === 60) {
+          playTone(440, 0.11, 'triangle', 0.11, 659.25);
+          setTimeout(() => playTone(659.25, 0.18, 'triangle', 0.11, 880), 95);
+        } else if (points >= 10) {
+          playTone(392, 0.14, 'sine', 0.09, points === 15 ? 320 : 493.88);
+        } else {
+          playTone(170, 0.28, 'sawtooth', 0.11, 95);
+        }
+      }
+
+      // ======================================================================
+      // 3. PARTICLE CELEBRATION ENGINE
+      // ======================================================================
+      const rivillionView = document.getElementById('rivillion-view');
+      const openRivillionBtn = document.getElementById('open-rivillion-btn');
+      const backLobbyBtn = document.getElementById('btn-back-lobby');
+      const fxCanvas = document.getElementById('fx-canvas');
+      const fxCtx = fxCanvas.getContext('2d');
+      let fxParticles = [];
+
+      function resizeFx() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        fxCanvas.width = Math.floor(window.innerWidth * dpr);
+        fxCanvas.height = Math.floor(window.innerHeight * dpr);
+        fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resizeFx);
+
+      function spawnBurst(count, colors) {
+        const cx = window.innerWidth * 0.5;
+        const cy = window.innerHeight * 0.42;
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 120 + Math.random() * 340;
+          fxParticles.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 90,
+            size: 4 + Math.random() * 5,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            life: 0.75 + Math.random() * 0.55,
+            maxLife: 1.3,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 8
+          });
+        }
+      }
+
+      let lastFxTime = performance.now();
+      function fxLoop(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastFxTime) / 1000));
+        lastFxTime = now;
+
+        // Skip drawing while Rivillion overlay is hidden
+        if (!rivillionView.classList.contains('hidden')) {
+          fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+          for (let i = fxParticles.length - 1; i >= 0; i--) {
+            const p = fxParticles[i];
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.vy += 420 * dt;
+            p.vx *= 0.985;
+            p.rot += p.vrot * dt;
+            p.life -= dt;
+            if (p.life <= 0) {
+              fxParticles.splice(i, 1);
+              continue;
+            }
+            fxCtx.save();
+            fxCtx.globalAlpha = Math.max(0, p.life / p.maxLife);
+            fxCtx.translate(p.x, p.y);
+            fxCtx.rotate(p.rot);
+            fxCtx.fillStyle = p.color;
+            fxCtx.fillRect(-p.size * 0.5, -p.size * 0.5, p.size, p.size * 0.65);
+            fxCtx.restore();
+          }
+        }
+        requestAnimationFrame(fxLoop);
+      }
+
+      // ======================================================================
+      // 4. RARITY TIERS & RANK LADDER DEFINITIONS
+      // ======================================================================
+      const TIERS = {
+        100: { name: '1 IN A RIVILLION', emoji: '🌈', pip: '🌈', boxCls: 'bg-gradient-to-br from-pink-600 via-purple-700 to-yellow-500', textCls: 'text-yellow-200 pixel-outline-sm', pipCls: 'bg-gradient-to-r from-pink-400 to-yellow-300 border-2 border-black', desc: 'INSANE DEEP CUT! ALMOST NOBODY PULLS THAT!' },
+        85:  { name: 'DEEP CUT', emoji: '🟣', pip: '🟣', boxCls: 'bg-[#6b21a8]', textCls: 'text-purple-200 pixel-outline-sm', pipCls: 'bg-[#a855f7] border-2 border-black', desc: 'CERTIFIED RIVALS GRINDER PICK!' },
+        60:  { name: 'RARE', emoji: '💎', pip: '🟢', boxCls: 'bg-[#15803d]', textCls: 'text-emerald-200 pixel-outline-sm', pipCls: 'bg-[#4ade80] border-2 border-black', desc: 'SHARP PULL! WELL AHEAD OF THE LOBBY.' },
+        30:  { name: 'COMMON', emoji: '🔵', pip: '🔵', boxCls: 'bg-[#0369a1]', textCls: 'text-sky-100 pixel-outline-sm', pipCls: 'bg-[#38bdf8] border-2 border-black', desc: 'VALID PICK, BUT PLENTY OF PLAYERS KNOW IT.' },
+        15:  { name: 'BAITED', emoji: '🟠', pip: '🟠', boxCls: 'bg-[#c2410c]', textCls: 'text-orange-100 pixel-outline-sm', pipCls: 'bg-[#fb923c] border-2 border-black', desc: 'CLASSIC TRAP! TOO MANY PLAYERS THINK IT IS SNEAKY.' },
+        10:  { name: 'DEFAULT', emoji: '⚪', pip: '⚪', boxCls: 'bg-[#334155]', textCls: 'text-slate-100 pixel-outline-sm', pipCls: 'bg-[#cbd5e1] border-2 border-black', desc: 'THE FIRST PICK EVERYONE THINKS OF.' },
+        0:   { name: 'MISS', emoji: '❌', pip: '⬛', boxCls: 'bg-[#991b1b]', textCls: 'text-rose-100 pixel-outline-sm', pipCls: 'bg-[#dc2626] border-2 border-black', desc: 'NO POINTS THIS ROUND — ANSWERS REVEAL AT THE END!' }
+      };
+
+      function getRankInfo(score) {
+        if (score >= 650) return { name: 'Archnemesis', color: 'text-yellow-300', msg: 'Top 200 energy! Absolute Rivals encyclopedia.' };
+        if (score >= 560) return { name: 'Nemesis', color: 'text-pink-300', msg: 'Elite trivia duelists fear you.' };
+        if (score >= 470) return { name: 'Onyx', color: 'text-purple-300', msg: 'Serious deep cuts—you know the entire wiki!' };
+        if (score >= 380) return { name: 'Diamond', color: 'text-sky-300', msg: 'Super strong run with several smart pulls.' };
+        if (score >= 280) return { name: 'Platinum', color: 'text-cyan-200', msg: 'Solid mastery—push deeper past the baited picks!' };
+        if (score >= 190) return { name: 'Gold', color: 'text-amber-300', msg: 'Nice start! Try thinking beyond your main loadout.' };
+        if (score >= 100) return { name: 'Silver', color: 'text-slate-200', msg: 'On the board—aim for rarer weapons and maps!' };
+        if (score >= 30)  return { name: 'Bronze', color: 'text-orange-300', msg: 'Warm-up match complete. Queue another!' };
+        return { name: 'Unranked', color: 'text-slate-400', msg: 'Time to study the Patch Notes and run it back.' };
+      }
+
+      // ======================================================================
+      // 5. CURATED ROBLOX RIVALS PROMPT BANK (18 VERIFIED CATEGORIES)
+      // ======================================================================
+      function buildAnswers(groups) {
+        const list = [];
+        Object.keys(groups).forEach((ptsStr) => {
+          const pts = Number(ptsStr);
+          groups[ptsStr].forEach((entry) => {
+            if (typeof entry === 'string') {
+              list.push({ name: entry, pts, aliases: [] });
+            } else {
+              list.push({ name: entry[0], pts, aliases: entry.slice(1) });
+            }
+          });
+        });
+        return list;
+      }
+
+      const PROMPTS = [
+        {
+          id: 'primary',
+          tag: 'Weapons',
+          question: 'Name a Primary weapon in RIVALS.',
+          answers: buildAnswers({
+            10: [['Assault Rifle', 'ar'], 'Sniper', 'Shotgun'],
+            15: ['Bow', ['RPG', 'rocket launcher']],
+            30: ['Burst Rifle', 'Crossbow', 'Flamethrower', ['Grenade Launcher', 'gl'], 'Minigun'],
+            60: ['Energy Rifle', 'Gunblade', ['Paintball Gun', 'paintball'], 'Wildcat'],
+            85: ['Distortion', 'Permafrost'],
+            100: ['Scepter', ['MISSING_WEAPON', 'missing weapon']]
+          })
+        },
+        {
+          id: 'secondary',
+          tag: 'Weapons',
+          question: 'Name a Secondary weapon in RIVALS.',
+          answers: buildAnswers({
+            10: ['Handgun', 'Revolver', 'Uzi'],
+            15: ['Exogun', 'Daggers'],
+            30: ['Shorty', 'Spray', 'Slingshot'],
+            60: ['Flare Gun', ['Energy Pistols', 'energy pistol']],
+            85: ['Warper'],
+            100: ['Glass Cannon']
+          })
+        },
+        {
+          id: 'melee',
+          tag: 'Weapons',
+          question: 'Name a Melee weapon in RIVALS.',
+          answers: buildAnswers({
+            10: ['Fists', 'Katana', 'Knife'],
+            15: ['Scythe', 'Riot Shield'],
+            30: ['Battle Axe', 'Chainsaw'],
+            60: ['Maul', 'Trowel'],
+            85: ['Spear'],
+            100: ['Glast Shard']
+          })
+        },
+        {
+          id: 'utility',
+          tag: 'Weapons',
+          question: 'Name a Utility weapon in RIVALS.',
+          answers: buildAnswers({
+            10: ['Grenade', 'Medkit', 'Molotov'],
+            15: ['Flashbang', ['Smoke Grenade', 'smoke']],
+            30: ['Freeze Ray', 'Jump Pad', 'Satchel', 'War Horn'],
+            60: ['Grappler', 'Holodome', ['Subspace Tripmine', 'tripmine']],
+            85: ['Warpstone'],
+            100: ['Elixir', ['RNG Dice', 'dice']]
+          })
+        },
+        {
+          id: 'prime',
+          tag: 'Weapon Type',
+          question: 'Name a Prime weapon (not Standard or Contraband).',
+          answers: buildAnswers({
+            10: ['Medkit', 'Exogun'],
+            15: ['Flamethrower', 'Energy Rifle'],
+            30: [['Grenade Launcher', 'gl'], 'Minigun', 'Slingshot', 'Energy Pistols'],
+            60: [['Paintball Gun', 'paintball'], ['Subspace Tripmine', 'tripmine']],
+            85: ['Maul', 'Trowel'],
+            100: ['Warpstone']
+          })
+        },
+        {
+          id: 'contraband',
+          tag: 'Weapon Type',
+          question: 'Name a Contraband weapon (regular or mode-exclusive).',
+          answers: buildAnswers({
+            10: ['Distortion'],
+            15: ['Permafrost'],
+            30: ['Warper'],
+            60: ['Glass Cannon'],
+            85: ['Scepter', 'Glast Shard'],
+            100: ['Elixir', ['RNG Dice', 'dice']]
+          })
+        },
+        {
+          id: 'standard_weapons',
+          tag: 'Weapon Type',
+          question: 'Name a Standard weapon (free or unlocked with regular Keys).',
+          answers: buildAnswers({
+            10: [['Assault Rifle', 'ar'], 'Handgun', 'Fists', 'Grenade', 'Sniper', 'Katana'],
+            15: ['Shotgun', 'Revolver', 'Uzi', 'Knife', 'Scythe', 'Riot Shield'],
+            30: ['Bow', 'Burst Rifle', 'Crossbow', 'RPG', 'Shorty', 'Flashbang', 'Molotov', 'Smoke Grenade'],
+            60: ['Battle Axe', 'Chainsaw', 'Freeze Ray', 'Jump Pad', 'Satchel', 'War Horn', 'Flare Gun'],
+            85: ['Spray', 'Wildcat', 'Holodome'],
+            100: ['Spear', 'Gunblade']
+          })
+        },
+        {
+          id: 'projectile_weapons',
+          tag: 'Mechanics',
+          question: 'Name a projectile, throwable, or explosive weapon.',
+          answers: buildAnswers({
+            10: ['RPG', 'Grenade', 'Bow'],
+            15: ['Crossbow', 'Molotov', ['Grenade Launcher', 'gl']],
+            30: ['Flashbang', 'Smoke Grenade', 'Exogun', 'Slingshot'],
+            60: ['Satchel', 'Freeze Ray', 'Flare Gun', ['Paintball Gun', 'paintball']],
+            85: [['Subspace Tripmine', 'tripmine'], 'Warpstone', 'Distortion'],
+            100: ['Permafrost', 'Scepter']
+          })
+        },
+        {
+          id: 'regular_maps',
+          tag: 'Maps',
+          question: 'Name a regular map in RIVALS (no "Big" or "Legacy").',
+          answers: buildAnswers({
+            10: ['Arena', 'Backrooms', 'Crossroads'],
+            15: ['Docks', 'Onyx', 'Station'],
+            30: ['Battleground', 'Bridge', 'Graveyard', 'Playground', 'Splash'],
+            60: ['Construction', 'Dimension', 'Shooting Range', 'Studio'],
+            85: ['Chess', 'Museum', 'Iceberg', 'Village'],
+            100: ['Westown', 'Clash']
+          })
+        },
+        {
+          id: 'big_maps',
+          tag: 'Maps',
+          question: 'Name a "Big" map variant in RIVALS.',
+          answers: buildAnswers({
+            10: [['Big Arena', 'arena']],
+            15: [['Big Crossroads', 'crossroads']],
+            30: [['Big Backrooms', 'backrooms'], ['Big Splash', 'splash']],
+            60: [['Big Graveyard', 'graveyard']],
+            85: [['Big Onyx', 'onyx']],
+            100: [['Big Station', 'station']]
+          })
+        },
+        {
+          id: 'ranked_maps',
+          tag: 'Ranked',
+          question: 'Name a map in the Ranked 1v1, 2v2, or 3v3 map pool.',
+          answers: buildAnswers({
+            10: ['Arena', 'Crossroads'],
+            15: ['Docks', 'Onyx'],
+            30: ['Battleground', 'Bridge', 'Playground', 'Splash', 'Station'],
+            60: ['Big Arena', 'Construction', 'Dimension', 'Studio'],
+            85: ['Brawl', 'Village', 'Museum'],
+            100: ['Iceberg', 'Westown']
+          })
+        },
+        {
+          id: 'med_hard_maps',
+          tag: 'Maps',
+          question: 'Name a Medium or Hard difficulty map in RIVALS.',
+          answers: buildAnswers({
+            10: ['Crossroads', 'Docks'],
+            15: ['Onyx', 'Station'],
+            30: ['Playground', 'Splash', 'Construction'],
+            60: ['Shooting Range', 'Dimension', 'Big Crossroads'],
+            85: ['Big Splash', 'Big Graveyard'],
+            100: ['Big Onyx']
+          })
+        },
+        {
+          id: 'special_legacy_maps',
+          tag: 'Maps',
+          question: 'Name a Special gamemode map or Private-Server / Legacy map.',
+          answers: buildAnswers({
+            10: ['Baseplate', 'Spleef'],
+            15: ['Boss Arena', 'Obby'],
+            30: ['Legacy Crossroads', 'Legacy Backrooms'],
+            60: ['Legacy Docks', 'Legacy Splash', 'Legacy Battleground'],
+            85: ['Legacy Onyx', 'Legacy Big Splash'],
+            100: ['Legacy Sandbox']
+          })
+        },
+        {
+          id: 'gamemodes',
+          tag: 'Modes',
+          question: 'Name a gamemode in RIVALS (besides basic 1v1–5v5).',
+          answers: buildAnswers({
+            10: ['Ranked', ['Free For All', 'ffa'], ['Team Deathmatch', 'tdm']],
+            15: ['Gun Game', 'Spleef'],
+            30: ['Beginner 2v2', 'Default Duel', 'Juggernaut'],
+            60: ['Double Trouble', 'Limitless Loadout', 'Shield Surge', 'Swift Standoff'],
+            85: ['Mirror Matchup', ['RIVALS RNG', 'rng'], 'Tag Team', 'Zombie Tower'],
+            100: ['Bunny Sniping', 'Chicken Game', 'Head Honcho', 'Hardcore Parkour', 'Easy Exploits']
+          })
+        },
+        {
+          id: 'bundles',
+          tag: 'Shop',
+          question: 'Name a Weapon or Skin Bundle in RIVALS.',
+          answers: buildAnswers({
+            10: [['Starter Bundle', 'starter'], ['Classic Bundle', 'classic'], ['Energy Bundle', 'energy']],
+            15: [['Pixel Bundle', 'pixel'], ['Heavy Duty Bundle', 'heavy duty']],
+            30: [['Medkit Bundle', 'medkit'], ['Exogun Bundle', 'exogun'], ['Standard Weapons Bundle', 'standard weapons', 'standard'], ['RPG Bundle', 'rpg']],
+            60: [['Balloon Bundle', 'balloon'], ['Gothic Bundle', 'gothic'], ['Pirate Bundle', 'pirate'], ['Nostalgia Bundle', 'nostalgia']],
+            85: [['Prop Bundle', 'prop'], ['Lovely Bundle', 'lovely'], ['Lucky Bundle', 'lucky'], ['Super Starter Bundle', 'super starter']],
+            100: [['Bat Bundle', 'bat'], ['Reflex Bundle', 'reflex']]
+          })
+        },
+        {
+          id: 'finishers',
+          tag: 'Cosmetics',
+          question: 'Name a Finisher from the Finisher Pack.',
+          answers: buildAnswers({
+            10: ['Confetti', 'Freeze', 'Orbital Strike'],
+            15: [['BONK!', 'bonk'], 'Electrocute'],
+            30: ['Balloons', 'Darkheart', 'Petrify', 'Splatter'],
+            60: ['Collapse', 'Hacked', 'High Gravity', 'Rush'],
+            85: ['Flop', 'Toot', 'Tremble'],
+            100: [['Tough-Crowd', 'tough crowd'], 'Yoink']
+          })
+        },
+        {
+          id: 'wraps',
+          tag: 'Cosmetics',
+          question: 'Name a Common or Rare Wrap in RIVALS.',
+          answers: buildAnswers({
+            10: ['Red', 'Blue', 'Pink', 'Green', 'Yellow', 'Purple', 'Black', 'Orange'],
+            15: ['Crimson', 'Blush', 'Mint', 'Sky', 'Teal', 'Violet', 'Glorious'],
+            30: ['Bluesteel', 'Gunmetal', 'Lemon', 'Maroon', 'Navy', 'Olive', 'Salmon', 'Brown', 'Beige', 'Haunted', 'Frigid', 'Midnight', 'Slush', 'Jean', 'Mustard', 'Copper', 'Titanium', 'Tungsten', 'Rust', 'Noir'],
+            60: ['Cheese', 'Cool', 'Highlighter', 'Lumber', 'MaGGenta', 'Olo', 'Ornate', 'Stained', 'Toxin', 'Venom', 'Zombie', 'Cursed', 'Vexed', 'Creamsicle', 'Lemonade', 'Waffle Cone', 'Water Blaster', 'Lapis', 'Playful', 'Sleet', 'Hot Cocoa'],
+            85: ['Antimatter', 'Arbiter', 'Arctic Camo', 'Black Granite', 'Bunsen', 'Carmine', 'Carpet', 'Celtic', 'Cerulean', 'Circuit', 'Clamshell', 'Clouds', 'Cold Metal', 'Cork', 'Holochrome', 'Confetti Cake', 'Red Carpet', 'Cartoony Paint'],
+            100: ['Bliss', 'Brain', 'Cactus', 'Cool Crochet', 'Lavish Crystal', 'Mesa', 'Spiral', 'Tawny', 'Tusky', 'Chrome Webs']
+          })
+        },
+        {
+          id: 'skins',
+          tag: 'Cosmetics',
+          question: 'Name a weapon Skin in RIVALS (Bundle, Case, or Arch).',
+          answers: buildAnswers({
+            10: ['Ban Hammer', 'Linked Sword', 'Rocket Launcher', 'Briefcase', 'Boba Gun'],
+            15: ['Pixel Katana', 'Pixel Burst', 'Pixel Handgun', 'Pixel Flashbang', 'Hyperlaser Guns', 'Wondergun'],
+            30: ['Apex Rifle', 'Apex Pistols', 'Balloon Bow', 'Balloon Axe', 'Balloon Launcher', 'Paintballoon', 'Gothic Rifle', 'Gothic Knife', 'Kraken Sniper', 'Cutlass'],
+            60: ['Cannon Shorty', 'Pirate Hook', 'Ship In A Bottle', 'Gothic Exogun', 'Gothic Pickaxe', 'Gothic Horn', 'Beloved Bow', 'Broken Hearts', 'Cuddle Bomb', 'Box of Chocolates', 'Karambat', 'Batblade', 'Slingshotula', 'Batnade'],
+            85: ['Extinguisher', 'Toaster', 'Street Sign', 'Pencil', 'Pizza Box', 'Rainbowthrower', 'Lucky Horseshoe', 'Caladbolg', "Pot o' Keys", 'Warpeye', 'Teleport Disc', 'Ketchup Gun', 'Slime Gun', 'Snowball Gun', 'Lemonade Gun', 'Brain Gun'],
+            100: ['Dev-In-The-Box', "Don't Press", 'Hazard Sign', 'Spring', 'DIY Tripmine', 'Trick Or Treat', 'Electropunk Warpstone', 'Unstable Warpstone', 'Warp Juice', 'Warpbone', 'Warpstar', 'Reflex Rifle', 'Reflex Handgun', 'Reflex Fists', 'Reflex Grenade', 'Arch Katana', 'Arch Crossbow', 'Arch Molotov', 'Arch Uzi', 'Arch Energy Rifle']
+          })
+        }
+      ];
+
+      // ======================================================================
+      // 6. STRICT-YET-FRIENDLY FUZZY MATCHER
+      // ======================================================================
+      function normalizeText(str) {
+        return String(str || '')
+          .toLowerCase()
+          .replace(/['’!.,?]/g, '')
+          .replace(/[-_]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .replace(/^the\s+/, '');
+      }
+
+      function levenshtein(a, b) {
+        const m = a.length;
+        const n = b.length;
+        if (!m) return n;
+        if (!n) return m;
+        const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+        for (let i = 0; i <= m; i++) dp[i][0] = i;
+        for (let j = 0; j <= n; j++) dp[0][j] = j;
+        for (let i = 1; i <= m; i++) {
+          for (let j = 1; j <= n; j++) {
+            const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+            dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+          }
+        }
+        return dp[m][n];
+      }
+
+      function matchAnswer(rawInput, prompt) {
+        const clean = normalizeText(rawInput);
+        if (!clean) return null;
+
+        for (const ans of prompt.answers) {
+          const candidates = [ans.name].concat(ans.aliases || []);
+          for (const c of candidates) {
+            if (clean === normalizeText(c)) return ans;
+          }
+        }
+
+        let best = null;
+        let bestDist = Infinity;
+        for (const ans of prompt.answers) {
+          const candidates = [ans.name].concat(ans.aliases || []);
+          for (const c of candidates) {
+            const nc = normalizeText(c);
+            const maxAllowed = nc.length >= 10 ? 2 : (nc.length >= 5 ? 1 : 0);
+            if (maxAllowed === 0) continue;
+            if (Math.abs(clean.length - nc.length) > maxAllowed) continue;
+            const d = levenshtein(clean, nc);
+            if (d <= maxAllowed && d < bestDist) {
+              bestDist = d;
+              best = ans;
+            }
+          }
+        }
+        return best;
+      }
+
+      // ======================================================================
+      // 7. DETERMINISTIC DAILY SEED & ROUND GENERATOR
+      // ======================================================================
+      const LAUNCH_EPOCH = new Date('2026-12-01T00:00:00');
+      function getTodayStr() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function getDailyNumber() {
+        const now = new Date();
+        now.setHours(0, 0, 0, 0);
+        const diffDays = Math.floor((now - LAUNCH_EPOCH) / 86400000);
+        return Math.max(1, diffDays + 1);
+      }
+
+      function hashString(str) {
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return h >>> 0;
+      }
+
+      function mulberry32(seed) {
+        let a = seed;
+        return function () {
+          a |= 0;
+          a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function pickRounds(seedFn) {
+        const pool = PROMPTS.slice();
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(seedFn() * (i + 1));
+          const tmp = pool[i];
+          pool[i] = pool[j];
+          pool[j] = tmp;
+        }
+        return pool.slice(0, 7);
+      }
+
+      // ======================================================================
+      // 8. GAME STATE & DOM REFS
+      // ======================================================================
+      const ROUND_SECONDS = 25;
+      let mode = 'daily';
+      let currentRounds = [];
+      let roundIndex = 0;
+      let score = 0;
+      let results = [];
+      let timeLeft = ROUND_SECONDS;
+      let timerId = null;
+      let lastWholeSec = ROUND_SECONDS;
+      let roundLocked = false;
+      let lastRunMeta = null;
+
+      const screenHome = document.getElementById('screen-home');
+      const screenGame = document.getElementById('screen-game');
+      const screenResults = document.getElementById('screen-results');
+      const modalHowto = document.getElementById('modal-howto');
+      const toastEl = document.getElementById('toast');
+
+      const answerForm = document.getElementById('answer-form');
+      const answerInput = document.getElementById('answer-input');
+      const inputFeedback = document.getElementById('input-feedback');
+      const revealPanel = document.getElementById('reveal-panel');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+      }
+
+      function showScreen(target) {
+        screenHome.classList.toggle('hidden', target !== 'home');
+        screenGame.classList.toggle('hidden', target !== 'game');
+        screenResults.classList.toggle('hidden', target !== 'results');
+        rivillionView.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function openRivillion() {
+        rivillionView.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+        resizeFx();
+        updateHomeStats();
+        showScreen('home');
+        rivillionView.scrollTop = 0;
+      }
+
+      function closeRivillion() {
+        clearInterval(timerId);
+        roundLocked = true;
+        fxParticles = [];
+        fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        modalHowto.classList.add('hidden');
+        rivillionView.classList.add('hidden');
+        document.body.style.overflow = '';
+        if (openRivillionBtn) openRivillionBtn.focus();
+      }
+
+      function updateHomeStats() {
+        const numBadge = document.getElementById('daily-number-badge');
+        if (numBadge) numBadge.textContent = getDailyNumber();
+        document.getElementById('stat-streak').textContent = stats.streak;
+        document.getElementById('stat-best').textContent = stats.bestScore;
+        document.getElementById('stat-rivillions').textContent = stats.rivillions;
+
+        const today = getTodayStr();
+        const saved = stats.dailyResults && stats.dailyResults[today];
+        const banner = document.getElementById('daily-done-banner');
+        const dailyLabel = document.getElementById('daily-btn-label');
+        if (saved) {
+          banner.classList.remove('hidden');
+          document.getElementById('daily-saved-score').textContent = saved.score;
+          if (dailyLabel) dailyLabel.textContent = `DAILY #${getDailyNumber()} DONE`;
+        } else {
+          banner.classList.add('hidden');
+          if (dailyLabel) dailyLabel.innerHTML = `DAILY DUEL #<span id="daily-number-badge">${getDailyNumber()}</span>`;
+        }
+      }
+
+      function renderRoundPips() {
+        const container = document.getElementById('round-pips');
+        container.innerHTML = '';
+        for (let i = 0; i < 7; i++) {
+          const pip = document.createElement('div');
+          pip.className = 'h-3 ';
+          if (i < results.length) {
+            pip.className += TIERS[results[i].points].pipCls;
+          } else if (i === roundIndex) {
+            pip.className += 'bg-yellow-300 border-2 border-black animate-pulse';
+          } else {
+            pip.className += 'bg-[#0b0e14] border-2 border-black';
+          }
+          container.appendChild(pip);
+        }
+      }
+
+      function updateHud() {
+        document.getElementById('hud-mode-badge').textContent =
+          mode === 'daily' ? `DAILY #${getDailyNumber()}` : 'UNLIMITED';
+        document.getElementById('hud-round').textContent = Math.min(7, roundIndex + 1);
+        document.getElementById('hud-score').textContent = score;
+
+        const rk = getRankInfo(score);
+        const rankLbl = document.getElementById('hud-rank-label');
+        rankLbl.textContent = rk.name.toUpperCase();
+        rankLbl.className = `font-display font-bold text-xs sm:text-sm uppercase pixel-outline-sm mt-0.5 truncate ${rk.color}`;
+
+        document.getElementById('rank-bar-fill').style.width = `${Math.min(100, (score / 700) * 100)}%`;
+        renderRoundPips();
+      }
+
+      // ======================================================================
+      // 9. ROUND FLOW & TIMER
+      // ======================================================================
+      function startGame(selectedMode) {
+        ensureAudio();
+        const today = getTodayStr();
+        if (selectedMode === 'daily' && stats.dailyResults && stats.dailyResults[today]) {
+          const saved = stats.dailyResults[today];
+          displayResults(saved.score, saved.rounds, 'daily');
+          return;
+        }
+
+        mode = selectedMode;
+        currentRounds = mode === 'daily'
+          ? pickRounds(mulberry32(hashString('rivillion-' + today)))
+          : pickRounds(Math.random);
+        roundIndex = 0;
+        score = 0;
+        results = [];
+
+        showScreen('game');
+        loadRound();
+      }
+
+      function loadRound() {
+        const prompt = currentRounds[roundIndex];
+        roundLocked = false;
+        timeLeft = ROUND_SECONDS;
+        lastWholeSec = ROUND_SECONDS;
+
+        document.getElementById('prompt-tag').textContent = prompt.tag.toUpperCase();
+        document.getElementById('prompt-question').textContent = prompt.question;
+        answerForm.classList.remove('hidden');
+        revealPanel.classList.add('hidden');
+
+        answerInput.value = '';
+        inputFeedback.textContent = '';
+        updateTimerUi();
+        updateHud();
+
+        setTimeout(() => answerInput.focus(), 60);
+
+        clearInterval(timerId);
+        let prevTs = performance.now();
+        timerId = setInterval(() => {
+          const now = performance.now();
+          const dt = (now - prevTs) / 1000;
+          prevTs = now;
+          timeLeft = Math.max(0, timeLeft - dt);
+          updateTimerUi();
+
+          const whole = Math.ceil(timeLeft);
+          if (whole < lastWholeSec && whole > 0 && whole <= 5) {
+            playTick(true);
+          }
+          lastWholeSec = whole;
+
+          if (timeLeft <= 0) {
+            clearInterval(timerId);
+            lockRound(null, '', true);
+          }
+        }, 60);
+      }
+
+      function updateTimerUi() {
+        const pill = document.getElementById('timer-pill');
+        const textEl = document.getElementById('timer-text');
+        const bar = document.getElementById('timer-bar');
+        const sec = Math.ceil(timeLeft);
+        if (textEl) textEl.textContent = sec < 10 ? `0${sec}` : `${sec}`;
+        bar.style.width = `${Math.max(0, (timeLeft / ROUND_SECONDS) * 100)}%`;
+
+        const urgent = timeLeft <= 6;
+        pill.className = urgent
+          ? 'bg-[#dc2626] px-4 sm:px-6 flex flex-col items-center justify-center min-w-[76px] sm:min-w-[92px] timer-urgent'
+          : 'bg-[#0f131b] px-4 sm:px-6 flex flex-col items-center justify-center min-w-[76px] sm:min-w-[92px]';
+        if (textEl) {
+          textEl.className = urgent
+            ? 'font-pixel text-lg sm:text-xl text-white tabular-nums mt-0.5 pixel-outline-sm'
+            : 'font-pixel text-lg sm:text-xl text-yellow-300 tabular-nums mt-0.5';
+        }
+        bar.className = urgent
+          ? 'h-full bg-[#ef4444]'
+          : (timeLeft <= 12 ? 'h-full bg-[#facc15]' : 'h-full bg-[#4ade80]');
+      }
+
+      function lockRound(matched, rawInput, timedOut) {
+        if (roundLocked) return;
+        roundLocked = true;
+        clearInterval(timerId);
+
+        const prompt = currentRounds[roundIndex];
+        const pts = matched ? matched.pts : 0;
+        const tier = TIERS[pts];
+
+        score += pts;
+        results.push({
+          promptId: prompt.id,
+          question: prompt.question,
+          answerName: matched ? matched.name : (timedOut ? 'Timed Out' : 'Skipped'),
+          rawInput,
+          points: pts
+        });
+
+        playTierSound(pts);
+        if (pts === 100) spawnBurst(75, ['#38bdf8', '#a855f7', '#f472b6', '#facc15', '#ffffff']);
+        else if (pts === 85) spawnBurst(42, ['#c084fc', '#e879f9', '#f8fafc']);
+        else if (pts === 60) spawnBurst(26, ['#34d399', '#38bdf8', '#fde047']);
+
+        answerForm.classList.add('hidden');
+        revealPanel.classList.remove('hidden');
+
+        const tierBox = document.getElementById('reveal-tier-box');
+        tierBox.className = `p-5 border-4 border-black shadow-[5px_5px_0_#000] text-center mb-4 ${tier.boxCls}`;
+        document.getElementById('reveal-tier-emoji').textContent = tier.emoji;
+
+        const nameEl = document.getElementById('reveal-tier-name');
+        nameEl.textContent = tier.name;
+        nameEl.className = `font-pixel text-base sm:text-xl uppercase tracking-wide ${tier.textCls}`;
+
+        document.getElementById('reveal-points').textContent = `+${pts} PTS`;
+
+        const matchedEl = document.getElementById('reveal-matched');
+        if (matched) {
+          const usedTypo = normalizeText(rawInput) !== normalizeText(matched.name);
+          matchedEl.innerHTML = usedTypo
+            ? `MATCHED: <strong class="text-yellow-200">${escapeHtml(matched.name)}</strong> <span class="text-[10px] opacity-80">("${escapeHtml(rawInput)}")</span>`
+            : `YOUR PICK: <strong class="text-yellow-200">${escapeHtml(matched.name)}</strong>`;
+        } else {
+          matchedEl.innerHTML = timedOut
+            ? '<strong class="text-white">TIME RAN OUT!</strong>'
+            : '<strong class="text-white">ROUND SKIPPED!</strong>';
+        }
+        document.getElementById('reveal-note').textContent = tier.desc;
+
+        const nextBtn = document.getElementById('btn-next-round');
+        nextBtn.textContent = roundIndex === 6 ? 'REVEAL ALL ANSWERS >' : 'NEXT ROUND >';
+
+        updateHud();
+        setTimeout(() => nextBtn.focus(), 60);
+      }
+
+      function buildAnswersHtmlForPrompt(prompt) {
+        const order = [100, 85, 60, 30, 15, 10];
+        let html = '';
+        order.forEach((p) => {
+          const items = prompt.answers.filter((a) => a.pts === p);
+          if (!items.length) return;
+          const t = TIERS[p];
+          html += `
+            <div>
+              <div class="text-[9px] sm:text-[10px] font-display font-bold uppercase text-white mb-1 flex items-center gap-1.5">
+                <span>${t.emoji}</span>
+                <span>${t.name} (+${p})</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${items.map((it) => `<span class="px-2 py-0.5 bg-[#1e2636] border-2 border-black text-[10px] text-slate-100">${escapeHtml(it.name)}</span>`).join('')}
+              </div>
+            </div>
+          `;
+        });
+        return html;
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/[<>&"']/g, (ch) => ({
+          '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;'
+        }[ch]));
+      }
+
+      function finishGame() {
+        const rivCount = results.filter((r) => r.points === 100).length;
+        stats.rivillions += rivCount;
+        if (score > stats.bestScore) stats.bestScore = score;
+
+        if (mode === 'daily') {
+          const today = getTodayStr();
+          const yesterdayDate = new Date();
+          yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+          const yStr = `${yesterdayDate.getFullYear()}-${String(yesterdayDate.getMonth() + 1).padStart(2, '0')}-${String(yesterdayDate.getDate()).padStart(2, '0')}`;
+
+          if (stats.lastDailyDate === yStr) stats.streak += 1;
+          else if (stats.lastDailyDate !== today) stats.streak = 1;
+          stats.lastDailyDate = today;
+
+          stats.dailyResults[today] = { score, rounds: results.slice() };
+        }
+        saveStats();
+        displayResults(score, results, mode);
+      }
+
+      function displayResults(finalScore, roundsArr, runMode) {
+        lastRunMeta = { score: finalScore, rounds: roundsArr, mode: runMode };
+        const rk = getRankInfo(finalScore);
+        document.getElementById('res-mode-label').textContent =
+          runMode === 'daily' ? `DAILY DUEL #${getDailyNumber()}` : 'UNLIMITED RUN';
+
+        const titleEl = document.getElementById('res-rank-title');
+        titleEl.textContent = rk.name.toUpperCase();
+        titleEl.className = `font-pixel text-2xl sm:text-4xl tracking-wide pixel-outline mb-2 ${rk.color}`;
+        document.getElementById('res-rank-sub').textContent = rk.msg.toUpperCase();
+        document.getElementById('res-score').textContent = finalScore;
+
+        const emojiLine = roundsArr.map((r) => TIERS[r.points].pip).join('');
+        document.getElementById('res-emoji-grid').textContent = emojiLine;
+
+        const breakdownEl = document.getElementById('res-breakdown');
+        breakdownEl.innerHTML = roundsArr.map((r, i) => {
+          const t = TIERS[r.points];
+          const promptObj = PROMPTS.find((p) => p.id === r.promptId);
+          const commonEx = promptObj
+            ? promptObj.answers.filter((a) => a.pts === 10).slice(0, 2).map((a) => a.name).join(', ')
+            : '—';
+          const bestEx = promptObj
+            ? promptObj.answers.filter((a) => a.pts === 100).slice(0, 2).map((a) => a.name).join(', ')
+            : '—';
+          const allHtml = promptObj ? buildAnswersHtmlForPrompt(promptObj) : '';
+
+          return `
+            <div class="bg-[#0f131b] border-[3px] border-black shadow-[4px_4px_0_#000] p-3">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="text-[10px] text-slate-400 leading-snug">${i + 1}. ${escapeHtml(r.question)}</div>
+                  <div class="text-xs sm:text-sm font-bold text-white mt-1 truncate">
+                    YOUR PICK: <span class="text-yellow-300">${escapeHtml(r.answerName)}</span>
+                  </div>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="px-2 py-1 border-2 border-black text-[10px] font-pixel ${t.boxCls} text-white">+${r.points}</div>
+                </div>
+              </div>
+
+              ${promptObj ? `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
+                  <div class="bg-[#1a202c] border-2 border-black px-2.5 py-1.5">
+                    <div class="text-[8px] font-display font-bold text-slate-400 uppercase">DEFAULT (+10)</div>
+                    <div class="text-[10px] sm:text-[11px] font-bold text-slate-100 mt-0.5">${escapeHtml(commonEx || '—')}</div>
+                  </div>
+                  <div class="bg-[#3a1647] border-2 border-black px-2.5 py-1.5">
+                    <div class="text-[8px] font-display font-bold text-yellow-300 uppercase">1 IN A RIVILLION (+100)</div>
+                    <div class="text-[10px] sm:text-[11px] font-bold text-yellow-100 mt-0.5">${escapeHtml(bestEx || '—')}</div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  data-toggle-round="${i}"
+                  class="mt-2.5 text-[10px] font-display font-bold uppercase text-sky-300 hover:text-yellow-300 underline cursor-pointer"
+                >
+                  SHOW ALL ANSWERS
+                </button>
+                <div id="res-all-${i}" class="hidden mt-2.5 p-2.5 bg-[#090c12] border-2 border-black space-y-2 max-h-48 overflow-y-auto">
+                  ${allHtml}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+
+        if (finalScore >= 560) {
+          spawnBurst(90, ['#38bdf8', '#a855f7', '#f472b6', '#facc15', '#ffffff']);
+        }
+        showScreen('results');
+      }
+
+      // ======================================================================
+      // 10. COPY RESULT CARD (Uses execCommand for iFrame compatibility)
+      // ======================================================================
+      function copyResults() {
+        if (!lastRunMeta) return;
+        const rk = getRankInfo(lastRunMeta.score);
+        const emojis = lastRunMeta.rounds.map((r) => TIERS[r.points].pip).join('');
+        const header = lastRunMeta.mode === 'daily'
+          ? `RIVILLION Daily #${getDailyNumber()}`
+          : 'RIVILLION Unlimited';
+        const text = `${header} — ${lastRunMeta.score}/700 (${rk.name})\n${emojis}\norbtl.vip`;
+
+        try {
+          const tmp = document.createElement('textarea');
+          tmp.value = text;
+          tmp.style.position = 'fixed';
+          tmp.style.opacity = '0';
+          document.body.appendChild(tmp);
+          tmp.focus();
+          tmp.select();
+          document.execCommand('copy');
+          document.body.removeChild(tmp);
+          showToast('Result card copied! Paste it to challenge friends.');
+        } catch (e) {
+          showToast('Could not copy automatically.');
+        }
+      }
+
+      // ======================================================================
+      // 11. EVENT LISTENERS
+      // ======================================================================
+      if (openRivillionBtn) openRivillionBtn.addEventListener('click', openRivillion);
+      if (backLobbyBtn) backLobbyBtn.addEventListener('click', closeRivillion);
+
+      document.getElementById('btn-play-daily').addEventListener('click', () => startGame('daily'));
+      document.getElementById('btn-play-unlimited').addEventListener('click', () => startGame('unlimited'));
+      document.getElementById('btn-view-daily-result').addEventListener('click', () => {
+        const saved = stats.dailyResults[getTodayStr()];
+        if (saved) displayResults(saved.score, saved.rounds, 'daily');
+      });
+
+      answerForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (roundLocked) return;
+        const val = answerInput.value.trim();
+        if (!val) {
+          inputFeedback.textContent = 'Type an answer first!';
+          return;
+        }
+        const prompt = currentRounds[roundIndex];
+        const matched = matchAnswer(val, prompt);
+        if (!matched) {
+          playTone(180, 0.16, 'sawtooth', 0.08, 120);
+          inputFeedback.textContent = `"${val}" isn't a valid answer for this category — try again!`;
+          const card = document.getElementById('prompt-card');
+          card.classList.remove('animate-shake');
+          void card.offsetWidth;
+          card.classList.add('animate-shake');
+          answerInput.select();
+          return;
+        }
+        lockRound(matched, val, false);
+      });
+
+      document.getElementById('btn-skip').addEventListener('click', () => {
+        if (!roundLocked) lockRound(null, '', false);
+      });
+
+      document.getElementById('res-breakdown').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-toggle-round]');
+        if (!btn) return;
+        const idx = btn.getAttribute('data-toggle-round');
+        const box = document.getElementById(`res-all-${idx}`);
+        if (!box) return;
+        const isHidden = box.classList.toggle('hidden');
+        btn.textContent = isHidden ? 'SHOW ALL ANSWERS' : 'HIDE ANSWERS';
+      });
+
+      document.getElementById('btn-next-round').addEventListener('click', () => {
+        if (roundIndex >= 6) {
+          finishGame();
+        } else {
+          roundIndex++;
+          loadRound();
+        }
+      });
+
+      document.getElementById('btn-quit-home').addEventListener('click', () => {
+        clearInterval(timerId);
+        updateHomeStats();
+        showScreen('home');
+      });
+
+      document.getElementById('btn-share').addEventListener('click', copyResults);
+      document.getElementById('btn-play-again').addEventListener('click', () => startGame('unlimited'));
+      document.getElementById('btn-results-home').addEventListener('click', () => {
+        updateHomeStats();
+        showScreen('home');
+      });
+
+      document.getElementById('btn-how-to').addEventListener('click', () => modalHowto.classList.remove('hidden'));
+      document.getElementById('btn-close-howto').addEventListener('click', () => modalHowto.classList.add('hidden'));
+      document.getElementById('btn-got-it').addEventListener('click', () => modalHowto.classList.add('hidden'));
+      modalHowto.addEventListener('click', (e) => {
+        if (e.target === modalHowto) modalHowto.classList.add('hidden');
+      });
+
+      document.getElementById('btn-mute').addEventListener('click', () => {
+        isMuted = !isMuted;
+        document.getElementById('icon-sound-on').classList.toggle('hidden', isMuted);
+        document.getElementById('icon-sound-off').classList.toggle('hidden', !isMuted);
+      });
+
+      window.addEventListener('load', () => {
+        resizeFx();
+        updateHomeStats();
+        requestAnimationFrame(fxLoop);
+      });
     })();
   </script>
 </body>
