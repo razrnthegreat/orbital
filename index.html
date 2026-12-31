@@ -1,1609 +1,563 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Arcade Vault — Modern Gaming Hub</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter -->
+  <title>orbtl.vip</title>
+
+  <!-- Load Inter font for clean geometric sans-serif typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Load Tailwind CSS for responsive layout and utility styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
-      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'sans-serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
           },
-        },
-      },
+          colors: {
+            cream: '#F6F1E7',
+            ink: '#111111',
+            muted: '#6B655B',
+            borderwarm: '#DED6C8',
+            cardbg: '#FBF8F2',
+          }
+        }
+      }
     };
   </script>
+
   <style>
-    /* Custom scrollbar and subtle animations */
-    body {
-      font-family: 'Inter', sans-serif;
-      background-color: #090d16;
-      color: #f8fafc;
-      overflow-x: hidden;
+    /* ==========================================================================
+       Base & Theme Tokens
+       ========================================================================== */
+    :root {
+      --bg-cream: #F6F1E7;
+      --ink-black: #111111;
+      --ink-muted: #6B655B;
+      --border-warm: #DED6C8;
     }
 
-    /* Subtle animated background glow */
-    .bg-mesh {
-      background-image:
-        radial-gradient(at 15% 10%, rgba(139, 92, 246, 0.14) 0px, transparent 45%),
-        radial-gradient(at 85% 15%, rgba(6, 182, 212, 0.12) 0px, transparent 45%),
-        radial-gradient(at 50% 90%, rgba(16, 185, 129, 0.08) 0px, transparent 50%);
+    html, body {
+      background-color: var(--bg-cream);
+      color: var(--ink-black);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
-    /* Card hover lift */
-    .game-card {
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+    /* ==========================================================================
+       Intro Splash Screen & Choreographed Animation
+       ========================================================================== */
+    #intro-splash {
+      transition:
+        opacity 1s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 1s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 1s ease;
     }
-    .game-card:hover {
+
+    #intro-splash.is-hidden {
+      opacity: 0;
+      transform: scale(1.03);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Wordmark wrapper handles the gentle scale-down while staying centered */
+    #wordmark-stage {
+      transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: center center;
+      will-change: transform;
+    }
+
+    /* Individual letters in "orbital" */
+    .brand-letter {
+      display: inline-block;
+      line-height: 1;
+      vertical-align: baseline;
+    }
+
+    /* Letters "i" and "a" that fade, blur slightly, and collapse horizontally */
+    .drop-letter {
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: bottom;
+      transition:
+        width 1.2s cubic-bezier(0.65, 0, 0.35, 1),
+        opacity 0.9s ease,
+        filter 0.9s ease,
+        transform 1.1s cubic-bezier(0.65, 0, 0.35, 1);
+      will-change: width, opacity, filter, transform;
+    }
+
+    .drop-letter.collapsed {
+      opacity: 0;
+      filter: blur(4px);
+      transform: scale(0.82) translateY(-3px);
+    }
+
+    /* The ".vip" suffix expands smoothly on the right, naturally gliding "orbtl" left while staying centered */
+    #vip-suffix {
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: bottom;
+      width: 0;
+      opacity: 0;
+      transform: translateX(10px);
+      transition:
+        width 1.1s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.95s ease,
+        transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: width, opacity, transform;
+    }
+
+    #vip-suffix.revealed {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    /* High-contrast vivid blue & purple shimmer readable against warm cream */
+    .vip-shimmer {
+      background: linear-gradient(
+        110deg,
+        #1e3a8a 0%,
+        #2563eb 18%,
+        #6d28d9 36%,
+        #9333ea 52%,
+        #818cf8 66%,
+        #3b82f6 80%,
+        #4f46e5 92%,
+        #1e3a8a 100%
+      );
+      background-size: 240% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 10px rgba(79, 70, 229, 0.22));
+      animation: shimmerSweep 3.2s linear infinite;
+    }
+
+    @keyframes shimmerSweep {
+      0% {
+        background-position: 120% 50%;
+      }
+      100% {
+        background-position: -120% 50%;
+      }
+    }
+
+    /* Subtle breathing pulse on "(click to enter)" */
+    #enter-prompt {
+      animation: gentlePulse 3s ease-in-out infinite;
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+
+    #enter-prompt.fade-out {
+      animation: none;
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% {
+        opacity: 0.45;
+      }
+      50% {
+        opacity: 0.85;
+      }
+    }
+
+    /* ==========================================================================
+       Main Arcade Entrance & Card Micro-Interactions
+       ========================================================================== */
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(18px);
+      transition:
+        opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .site-revealed .reveal-item {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Smooth card lift and shadow hover */
+    .arcade-card {
+      transition:
+        transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.25s ease,
+        background-color 0.25s ease;
+    }
+
+    .arcade-card:hover {
       transform: translateY(-4px);
-      box-shadow: 0 18px 36px -12px rgba(0, 0, 0, 0.65), 0 0 20px -6px rgba(139, 92, 246, 0.35);
+      box-shadow: 0 14px 30px -12px rgba(17, 17, 17, 0.12);
     }
 
-    /* Memory card 3D flip effect */
-    .memory-card {
-      perspective: 800px;
-    }
-    .memory-card-inner {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-      transform-style: preserve-3d;
-    }
-    .memory-card.flipped .memory-card-inner,
-    .memory-card.matched .memory-card-inner {
-      transform: rotateY(180deg);
-    }
-    .memory-face {
-      position: absolute;
-      inset: 0;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 0.75rem;
-    }
-    .memory-back {
-      transform: rotateY(180deg);
-    }
-
-    /* Custom scrollbar */
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #0f172a;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #334155;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #475569;
+    /* Respect user's reduced motion preference */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.15s !important;
+      }
     }
   </style>
 </head>
-<body class="bg-mesh min-h-screen flex flex-col selection:bg-purple-500/30 selection:text-purple-200">
+<body class="bg-cream text-ink min-h-screen overflow-x-hidden selection:bg-ink selection:text-cream">
 
-  <!-- ==================== HEADER ==================== -->
-  <header class="sticky top-0 z-30 backdrop-blur-xl bg-slate-950/80 border-b border-slate-800/80">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <!-- Logo -->
-        <div class="flex items-center justify-between">
-          <button id="logoBtn" class="flex items-center gap-3 group focus:outline-none">
-            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-500 via-indigo-500 to-cyan-400 p-[2px] shadow-lg shadow-purple-500/25 group-hover:scale-105 transition-transform">
-              <div class="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center text-xl">
-                🕹️
-              </div>
-            </div>
-            <div class="text-left">
-              <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-white via-purple-200 to-cyan-300 bg-clip-text text-transparent">
-                Arcade Vault
-              </h1>
-              <p class="text-[11px] uppercase tracking-widest text-slate-400 font-semibold">Play • Collect • Compete</p>
-            </div>
-          </button>
+  <!-- ========================================================================
+       1. INTRO SPLASH SCREEN OVERLAY
+       ======================================================================== -->
+  <div
+    id="intro-splash"
+    role="button"
+    tabindex="0"
+    aria-label="Enter orbtl.vip"
+    class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-cream cursor-pointer select-none px-6"
+  >
+    <div id="wordmark-stage" class="flex flex-col items-center justify-center">
+      <!-- Giant lowercase geometric wordmark -->
+      <h1
+        id="brand-wordmark"
+        class="text-ink font-extrabold tracking-[-0.045em] text-[clamp(4.25rem,13vw,10rem)] leading-none whitespace-nowrap flex items-baseline justify-center"
+      >
+        <span class="brand-letter">o</span>
+        <span class="brand-letter">r</span>
+        <span class="brand-letter">b</span>
+        <span class="drop-letter" data-drop="true">i</span>
+        <span class="brand-letter">t</span>
+        <span class="drop-letter" data-drop="true">a</span>
+        <span class="brand-letter">l</span>
+        <span id="vip-suffix" class="vip-shimmer font-bold tracking-[-0.03em]">.vip</span>
+      </h1>
 
-          <!-- Mobile Add Game Button -->
-          <button onclick="openAddGameModal()" class="md:hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-500 hover:from-purple-500 hover:to-cyan-400 text-white text-sm font-semibold shadow-lg shadow-purple-600/25 transition active:scale-95">
-            <span>+</span> Add Game
-          </button>
-        </div>
-
-        <!-- Search & Desktop Add Button -->
-        <div class="flex items-center gap-3 flex-1 md:max-w-xl md:justify-end">
-          <div class="relative flex-1">
-            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-            <input
-              id="searchInput"
-              type="text"
-              placeholder="Search games by name..."
-              class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-800 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-purple-500/70 focus:ring-2 focus:ring-purple-500/20 transition"
-            />
-          </div>
-
-          <button onclick="openAddGameModal()" class="hidden md:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-500 hover:from-purple-500 hover:to-cyan-400 text-white text-sm font-semibold shadow-lg shadow-purple-600/25 transition active:scale-95 whitespace-nowrap">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-            </svg>
-            Add Game
-          </button>
-        </div>
-      </div>
-
-      <!-- Category Filter Pills -->
-      <div id="categoryPills" class="flex items-center gap-2 mt-4 overflow-x-auto pb-1 no-scrollbar">
-        <!-- Pills rendered by JS -->
-      </div>
+      <!-- Prompt underneath -->
+      <p
+        id="enter-prompt"
+        class="mt-5 text-sm sm:text-base font-normal tracking-wide text-muted"
+      >
+        (click to enter)
+      </p>
     </div>
-  </header>
+  </div>
 
-  <!-- ==================== MAIN LIBRARY ==================== -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <!-- Stats / Hero Bar -->
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
-      <div>
-        <h2 id="libraryHeading" class="text-2xl font-bold text-white tracking-tight">Game Library</h2>
-        <p id="librarySubheading" class="text-sm text-slate-400 mt-0.5">Choose a built-in classic or launch your own custom games.</p>
-      </div>
-      <div class="flex items-center gap-2 text-xs font-medium text-slate-400">
-        <span class="px-3 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800">
-          Total Games: <strong id="totalGamesCount" class="text-cyan-400">0</strong>
-        </span>
-      </div>
-    </div>
+  <!-- ========================================================================
+       2. MAIN GAME ARCADE WEBSITE (REVEALED AFTER SPLASH)
+       ======================================================================== -->
+  <div id="main-site" class="min-h-screen flex flex-col">
 
-    <!-- Games Grid -->
-    <div id="gamesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-      <!-- Game cards rendered dynamically -->
-    </div>
+    <!-- Top Navigation Bar -->
+    <header class="w-full border-b border-borderwarm/80 bg-cream/90 backdrop-blur-sm sticky top-0 z-20 reveal-item" style="transition-delay: 50ms;">
+      <div class="max-w-5xl mx-auto px-5 sm:px-8 h-16 sm:h-20 flex items-center justify-between">
+        <!-- Left Brand Mark -->
+        <a href="#" class="text-xl sm:text-2xl font-extrabold tracking-[-0.04em] text-ink flex items-baseline">
+          <span>orbtl</span><span class="vip-shimmer font-bold">.vip</span>
+        </a>
 
-    <!-- Empty State -->
-    <div id="emptyState" class="hidden text-center py-20 px-4 rounded-2xl bg-slate-900/50 border border-slate-800/80">
-      <div class="text-5xl mb-3">🎮</div>
-      <h3 class="text-lg font-bold text-white">No games found</h3>
-      <p class="text-sm text-slate-400 mt-1 max-w-md mx-auto">Try adjusting your search or category filter, or add your own custom game to the vault.</p>
-      <button onclick="resetFilters()" class="mt-4 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition">
-        Reset Filters
-      </button>
-    </div>
-  </main>
-
-  <!-- ==================== FOOTER ==================== -->
-  <footer class="border-t border-slate-800/70 py-6 text-center text-xs text-slate-500">
-    Arcade Vault &bull; High scores &amp; custom games are saved locally in your browser.
-  </footer>
-
-  <!-- ==================== ADD CUSTOM GAME MODAL ==================== -->
-  <div id="addGameModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
-    <div class="w-full max-w-lg rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl overflow-hidden">
-      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-slate-900/90">
-        <div class="flex items-center gap-2.5">
-          <span class="text-xl">✨</span>
-          <h3 class="text-lg font-bold text-white">Add Custom Game</h3>
-        </div>
-        <button onclick="closeAddGameModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
+        <!-- Right Action: Replay Intro -->
+        <button
+          id="replay-intro-btn"
+          type="button"
+          class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium text-muted border border-borderwarm bg-cardbg hover:text-ink hover:border-ink/40 transition-colors cursor-pointer"
+        >
+          Replay Intro
         </button>
       </div>
+    </header>
 
-      <form id="addGameForm" class="p-6 space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Game Title *</label>
-            <input id="customTitle" type="text" required placeholder="e.g. 2048 Classic" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-500" />
-          </div>
+    <!-- Main Content Container -->
+    <main class="flex-1 w-full max-w-5xl mx-auto px-5 sm:px-8 py-12 sm:py-16">
+
+      <!-- Minimal Editorial Hero -->
+      <section class="mb-12 sm:mb-16 reveal-item" style="transition-delay: 140ms;">
+        <p class="text-xs uppercase tracking-[0.18em] text-muted font-medium mb-3">
+          Arcade
+        </p>
+        <h2 class="text-3xl sm:text-5xl font-bold tracking-[-0.03em] text-ink mb-3">
+          a collection of browser games
+        </h2>
+        <p class="text-base sm:text-lg text-muted max-w-xl">
+          Simple, fast web games hosted right here. Pick a title below to jump in.
+        </p>
+      </section>
+
+      <!-- Responsive Game Grid -->
+      <section aria-label="Games list" class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+
+        <!-- Active Game Card: Example Game -->
+        <!-- To add a new game later, copy this entire <a> block and update the href, title, and description -->
+        <a
+          href="games/example-game/index.html"
+          class="arcade-card reveal-item group flex flex-col justify-between rounded-2xl border border-borderwarm bg-cardbg hover:bg-white hover:border-[#4f46e5]/40 p-6 sm:p-7 min-h-[210px]"
+          style="transition-delay: 220ms;"
+        >
           <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Emoji / Icon</label>
-            <input id="customEmoji" type="text" maxlength="4" placeholder="🚀" value="🎮" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-center text-white focus:outline-none focus:border-purple-500" />
+            <div class="flex items-center justify-between gap-4 mb-4">
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-ink text-cream group-hover:bg-gradient-to-r group-hover:from-[#2563eb] group-hover:to-[#7c3aed] transition-all">
+                Play Now &rarr;
+              </span>
+            </div>
+            <h3 class="text-xl sm:text-2xl font-bold tracking-[-0.02em] text-ink mb-2">
+              Example Game
+            </h3>
+            <p class="text-sm sm:text-base text-muted leading-relaxed">
+              A starter browser game template ready to play. Replace this card whenever you publish your first title.
+            </p>
           </div>
-        </div>
+          <div class="mt-6 pt-4 border-t border-borderwarm/60 text-xs font-medium text-muted">
+            HTML5 &bull; Browser
+          </div>
+        </a>
 
-        <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Category</label>
-          <select id="customCategory" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-purple-500">
-            <option value="Custom">Custom</option>
-            <option value="Arcade">Arcade</option>
-            <option value="Puzzle">Puzzle</option>
-            <option value="Strategy">Strategy</option>
-          </select>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Embed URL / Game Link *</label>
-          <input id="customUrl" type="url" required placeholder="https://example.com/game" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-500" />
-          <p class="text-[11px] text-slate-500 mt-1">Must start with http:// or https://. If a site blocks iframes, a fallback button will be shown.</p>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Description</label>
-          <textarea id="customDesc" rows="2" placeholder="Short description of how to play..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 resize-none"></textarea>
-        </div>
-
-        <div class="flex items-center justify-end gap-3 pt-2">
-          <button type="button" onclick="closeAddGameModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition">
-            Cancel
-          </button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-500 hover:from-purple-500 hover:to-cyan-400 text-white text-sm font-semibold shadow-lg shadow-purple-600/25 transition">
-            Save to Vault
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ==================== GAME THEATER MODAL ==================== -->
-  <div id="gameTheater" class="fixed inset-0 z-40 hidden flex-col bg-slate-950/95 backdrop-blur-xl">
-    <!-- Theater Top Bar -->
-    <div class="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-slate-800/90 bg-slate-900/90">
-      <div class="flex items-center gap-3">
-        <button onclick="closeGameTheater()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-          </svg>
-          Back to Games
-        </button>
-        <div class="flex items-center gap-2">
-          <span id="theaterEmoji" class="text-2xl">🎮</span>
+        <!-- Placeholder Card 1: Coming Soon -->
+        <div
+          class="arcade-card reveal-item flex flex-col justify-between rounded-2xl border border-dashed border-borderwarm bg-cardbg/60 hover:border-ink/25 p-6 sm:p-7 min-h-[210px]"
+          style="transition-delay: 300ms;"
+        >
           <div>
-            <h2 id="theaterTitle" class="text-base sm:text-lg font-bold text-white leading-tight">Game Title</h2>
-            <p id="theaterInstructions" class="text-xs text-slate-400 hidden sm:block">Instructions here</p>
+            <div class="flex items-center justify-between gap-4 mb-4">
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-cream text-muted border border-borderwarm">
+                Coming Soon
+              </span>
+            </div>
+            <h3 class="text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-ink/75 mb-2">
+              Untitled Project 01
+            </h3>
+            <p class="text-sm sm:text-base text-muted/85 leading-relaxed">
+              Currently in development. Check back soon for the next playable release.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-borderwarm/40 text-xs font-medium text-muted/70">
+            In Progress
           </div>
         </div>
+
+        <!-- Placeholder Card 2: Coming Soon -->
+        <div
+          class="arcade-card reveal-item flex flex-col justify-between rounded-2xl border border-dashed border-borderwarm bg-cardbg/60 hover:border-ink/25 p-6 sm:p-7 min-h-[210px]"
+          style="transition-delay: 380ms;"
+        >
+          <div>
+            <div class="flex items-center justify-between gap-4 mb-4">
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-cream text-muted border border-borderwarm">
+                Coming Soon
+              </span>
+            </div>
+            <h3 class="text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-ink/75 mb-2">
+              Untitled Project 02
+            </h3>
+            <p class="text-sm sm:text-base text-muted/85 leading-relaxed">
+              Another browser game slot waiting for its debut on orbtl.vip.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-borderwarm/40 text-xs font-medium text-muted/70">
+            In Progress
+          </div>
+        </div>
+
+        <!-- Placeholder Card 3: Coming Soon -->
+        <div
+          class="arcade-card reveal-item flex flex-col justify-between rounded-2xl border border-dashed border-borderwarm bg-cardbg/60 hover:border-ink/25 p-6 sm:p-7 min-h-[210px]"
+          style="transition-delay: 460ms;"
+        >
+          <div>
+            <div class="flex items-center justify-between gap-4 mb-4">
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-cream text-muted border border-borderwarm">
+                Coming Soon
+              </span>
+            </div>
+            <h3 class="text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-ink/75 mb-2">
+              Untitled Project 03
+            </h3>
+            <p class="text-sm sm:text-base text-muted/85 leading-relaxed">
+              More experiments and arcade classics on the way.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-borderwarm/40 text-xs font-medium text-muted/70">
+            In Progress
+          </div>
+        </div>
+
+      </section>
+    </main>
+
+    <!-- Minimal Footer -->
+    <footer class="w-full border-t border-borderwarm/70 py-8 mt-auto reveal-item" style="transition-delay: 520ms;">
+      <div class="max-w-5xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm text-muted">
+        <p>&copy; 2026 orbtl.vip</p>
+        <p>Built for the web</p>
       </div>
-
-      <div class="flex items-center gap-2">
-        <button id="theaterRestartBtn" onclick="restartActiveGame()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/40 text-purple-200 text-sm font-semibold transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-          Restart
-        </button>
-        <button onclick="toggleFullscreen()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition" title="Toggle Fullscreen">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
-          </svg>
-          <span class="hidden sm:inline">Fullscreen</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Mobile instructions bar -->
-    <div id="theaterInstructionsMobile" class="sm:hidden px-4 py-2 bg-slate-900/60 border-b border-slate-800/60 text-xs text-slate-400 text-center"></div>
-
-    <!-- Theater Stage -->
-    <div id="theaterStage" class="flex-1 overflow-y-auto flex items-center justify-center p-4 sm:p-6">
-      <!-- Active game mounts here -->
-    </div>
+    </footer>
   </div>
 
-  <!-- ==================== TOAST NOTIFICATION ==================== -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 shadow-2xl text-sm font-medium text-white transition-all">
-    <span id="toastIcon">✅</span>
-    <span id="toastMsg">Saved!</span>
-  </div>
-
-  <!-- ==================== JAVASCRIPT ==================== -->
+  <!-- ========================================================================
+       3. INTRO ANIMATION CHOREOGRAPHY SCRIPT
+       ======================================================================== -->
   <script>
-    /* =========================================================================
-       STATE & STORAGE MANAGEMENT
-       ========================================================================= */
-    const STORAGE_KEYS = {
-      CUSTOM_GAMES: 'arcadeVault_customGames_v1',
-      HIGH_SCORES: 'arcadeVault_highScores_v1',
-    };
+    (function () {
+      const splash = document.getElementById('intro-splash');
+      const stage = document.getElementById('wordmark-stage');
+      const enterPrompt = document.getElementById('enter-prompt');
+      const dropLetters = document.querySelectorAll('.drop-letter');
+      const vipSuffix = document.getElementById('vip-suffix');
+      const mainSite = document.getElementById('main-site');
+      const replayBtn = document.getElementById('replay-intro-btn');
 
-    const BUILT_IN_GAMES = [
-      {
-        id: 'neon-snake',
-        title: 'Neon Snake',
-        category: 'Arcade',
-        emoji: '🐍',
-        gradient: 'from-emerald-500 via-teal-500 to-cyan-500',
-        description: 'Classic arcade snake with glowing neon visuals. Eat energy orbs and avoid hitting the walls or yourself.',
-        instructions: 'Use Arrow Keys, WASD, or on-screen buttons to steer the snake.',
-        builtIn: true,
-        scoreLabel: 'Best Score',
-      },
-      {
-        id: 'memory-match',
-        title: 'Memory Match',
-        category: 'Puzzle',
-        emoji: '🃏',
-        gradient: 'from-purple-600 via-fuchsia-500 to-pink-500',
-        description: 'Flip cards to uncover matching pairs of gaming emojis in as few moves as possible.',
-        instructions: 'Click or tap any two cards to find matching pairs.',
-        builtIn: true,
-        scoreLabel: 'Best Moves',
-      },
-      {
-        id: 'tic-tac-toe',
-        title: 'Tic-Tac-Toe',
-        category: 'Strategy',
-        emoji: '❌',
-        gradient: 'from-indigo-500 via-blue-500 to-cyan-400',
-        description: 'Challenge an unbeatable-style Smart AI or play head-to-head in 2-Player local mode.',
-        instructions: 'Tap a square to place your mark. Switch between AI and 2-Player anytime.',
-        builtIn: true,
-        scoreLabel: 'Total Wins',
-      },
-      {
-        id: 'star-dodger',
-        title: 'Star Dodger',
-        category: 'Arcade',
-        emoji: '🚀',
-        gradient: 'from-amber-500 via-orange-500 to-rose-500',
-        description: 'Pilot your starfighter through a meteor storm! Dodge meteors and collect golden stars for bonus points.',
-        instructions: 'Move with Arrow Keys, A/D, Mouse, or Touch drag to dodge meteors & grab stars.',
-        builtIn: true,
-        scoreLabel: 'High Score',
-      },
-    ];
+      let isAnimating = false;
+      let timers = [];
 
-    const CATEGORIES = ['All', 'Arcade', 'Puzzle', 'Strategy', 'Custom'];
-
-    let currentCategory = 'All';
-    let searchQuery = '';
-    let activeGame = null;
-    let activeCleanup = null; // Cleanup function for intervals/listeners/RAF
-
-    // Load custom games from localStorage
-    function getCustomGames() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEYS.CUSTOM_GAMES);
-        return raw ? JSON.parse(raw) : [];
-      } catch {
-        return [];
-      }
-    }
-
-    function saveCustomGames(games) {
-      try {
-        localStorage.setItem(STORAGE_KEYS.CUSTOM_GAMES, JSON.stringify(games));
-      } catch (e) {
-        console.error('Failed to save custom games:', e);
-      }
-    }
-
-    // Load & save high scores
-    function getHighScores() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEYS.HIGH_SCORES);
-        return raw ? JSON.parse(raw) : {};
-      } catch {
-        return {};
-      }
-    }
-
-    function setHighScore(gameId, value) {
-      const scores = getHighScores();
-      scores[gameId] = value;
-      try {
-        localStorage.setItem(STORAGE_KEYS.HIGH_SCORES, JSON.stringify(scores));
-      } catch (e) {
-        console.error('Failed to save high score:', e);
-      }
-      renderGamesGrid();
-    }
-
-    function getAllGames() {
-      return [...BUILT_IN_GAMES, ...getCustomGames()];
-    }
-
-    // Toast helper (replaces alert)
-    let toastTimeout = null;
-    function showToast(msg, icon = '✅') {
-      const toast = document.getElementById('toast');
-      document.getElementById('toastMsg').textContent = msg;
-      document.getElementById('toastIcon').textContent = icon;
-      toast.classList.remove('hidden');
-      toast.classList.add('flex');
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        toast.classList.add('hidden');
-        toast.classList.remove('flex');
-      }, 2800);
-    }
-
-    /* =========================================================================
-       UI RENDERING: CATEGORY PILLS & GAME GRID
-       ========================================================================= */
-    function renderCategoryPills() {
-      const container = document.getElementById('categoryPills');
-      container.innerHTML = CATEGORIES.map((cat) => {
-        const isActive = cat === currentCategory;
-        return `
-          <button
-            onclick="selectCategory('${cat}')"
-            class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition whitespace-nowrap ${
-              isActive
-                ? 'bg-gradient-to-r from-purple-600 to-cyan-500 text-white shadow-md shadow-purple-500/25'
-                : 'bg-slate-900/90 text-slate-400 hover:text-white border border-slate-800 hover:border-slate-700'
-            }"
-          >
-            ${cat}
-          </button>
-        `;
-      }).join('');
-    }
-
-    function selectCategory(cat) {
-      currentCategory = cat;
-      renderCategoryPills();
-      renderGamesGrid();
-    }
-
-    function resetFilters() {
-      currentCategory = 'All';
-      searchQuery = '';
-      document.getElementById('searchInput').value = '';
-      renderCategoryPills();
-      renderGamesGrid();
-    }
-
-    function formatHighScore(game, scores) {
-      if (!game.builtIn) return 'Custom Embed';
-      const val = scores[game.id];
-      if (val === undefined || val === null) {
-        return game.id === 'memory-match' ? 'Best: —' : `${game.scoreLabel}: 0`;
-      }
-      if (game.id === 'memory-match') return `Best: ${val} moves`;
-      return `${game.scoreLabel}: ${val}`;
-    }
-
-    function renderGamesGrid() {
-      const grid = document.getElementById('gamesGrid');
-      const emptyState = document.getElementById('emptyState');
-      const allGames = getAllGames();
-      const scores = getHighScores();
-
-      const filtered = allGames.filter((g) => {
-        const matchesCat =
-          currentCategory === 'All' ||
-          g.category === currentCategory ||
-          (currentCategory === 'Custom' && !g.builtIn);
-        const matchesSearch =
-          g.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          (g.description && g.description.toLowerCase().includes(searchQuery.toLowerCase()));
-        return matchesCat && matchesSearch;
-      });
-
-      document.getElementById('totalGamesCount').textContent = filtered.length;
-
-      if (filtered.length === 0) {
-        grid.innerHTML = '';
-        emptyState.classList.remove('hidden');
-        return;
+      /**
+       * Schedules a callback and tracks its timer ID so it can be cancelled on replay.
+       */
+      function schedule(fn, delay) {
+        const id = window.setTimeout(fn, delay);
+        timers.push(id);
+        return id;
       }
 
-      emptyState.classList.add('hidden');
-      grid.innerHTML = filtered
-        .map((game) => {
-          const gradient = game.gradient || 'from-violet-600 via-purple-600 to-cyan-500';
-          const scoreText = formatHighScore(game, scores);
-          const deleteBtn = !game.builtIn
-            ? `<button onclick="deleteCustomGame('${game.id}', event)" title="Delete custom game" class="absolute top-3 right-3 p-1.5 rounded-lg bg-slate-950/60 hover:bg-rose-600 text-slate-200 hover:text-white backdrop-blur-md transition">
-                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                   <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                 </svg>
-               </button>`
-            : '';
-
-          return `
-            <div class="game-card flex flex-col rounded-2xl bg-slate-900/90 border border-slate-800/90 overflow-hidden">
-              <!-- Gradient Banner -->
-              <div class="relative h-36 bg-gradient-to-br ${gradient} flex items-center justify-center overflow-hidden">
-                <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.22),transparent_60%)]"></div>
-                <span class="text-6xl drop-shadow-xl select-none transform transition-transform duration-300 hover:scale-110">${escapeHtml(game.emoji || '🎮')}</span>
-                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-slate-950/60 text-white backdrop-blur-md">
-                  ${escapeHtml(game.category)}
-                </span>
-                ${deleteBtn}
-              </div>
-
-              <!-- Card Body -->
-              <div class="p-5 flex-1 flex flex-col">
-                <div class="flex items-start justify-between gap-2">
-                  <h3 class="text-lg font-bold text-white leading-snug">${escapeHtml(game.title)}</h3>
-                </div>
-                <p class="text-xs text-slate-400 mt-1.5 line-clamp-2 flex-1">
-                  ${escapeHtml(game.description || 'Launch and play right inside Arcade Vault.')}
-                </p>
-
-                <div class="mt-4 pt-3.5 border-t border-slate-800/80 flex items-center justify-between gap-2">
-                  <span class="text-xs font-semibold text-emerald-400 flex items-center gap-1">
-                    <span>🏆</span> ${escapeHtml(scoreText)}
-                  </span>
-                  <button
-                    onclick="launchGame('${game.id}')"
-                    class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-500 hover:from-purple-500 hover:to-cyan-400 text-white text-xs font-bold tracking-wide shadow-md shadow-purple-600/20 transition active:scale-95"
-                  >
-                    Play Now
-                  </button>
-                </div>
-              </div>
-            </div>
-          `;
-        })
-        .join('');
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    /* =========================================================================
-       ADD / DELETE CUSTOM GAMES
-       ========================================================================= */
-    function openAddGameModal() {
-      const modal = document.getElementById('addGameModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      document.getElementById('customTitle').focus();
-    }
-
-    function closeAddGameModal() {
-      const modal = document.getElementById('addGameModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      document.getElementById('addGameForm').reset();
-      document.getElementById('customEmoji').value = '🎮';
-    }
-
-    document.getElementById('addGameForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const title = document.getElementById('customTitle').value.trim();
-      const emoji = document.getElementById('customEmoji').value.trim() || '🎮';
-      const category = document.getElementById('customCategory').value;
-      const url = document.getElementById('customUrl').value.trim();
-      const description = document.getElementById('customDesc').value.trim();
-
-      if (!title || !url) return;
-
-      const gradients = [
-        'from-purple-600 via-indigo-600 to-cyan-500',
-        'from-rose-500 via-fuchsia-600 to-indigo-600',
-        'from-emerald-500 via-cyan-500 to-blue-600',
-        'from-amber-500 via-pink-500 to-purple-600',
-      ];
-      const randomGrad = gradients[Math.floor(Math.random() * gradients.length)];
-
-      const newGame = {
-        id: 'custom-' + Date.now(),
-        title,
-        emoji,
-        category,
-        url,
-        description: description || 'Custom embedded game added to your vault.',
-        instructions: 'Playing external embedded game. Use "Open in New Tab" if the site blocks embedding.',
-        gradient: randomGrad,
-        builtIn: false,
-      };
-
-      const customGames = getCustomGames();
-      customGames.unshift(newGame);
-      saveCustomGames(customGames);
-
-      closeAddGameModal();
-      renderGamesGrid();
-      showToast(`"${title}" added to Arcade Vault!`, '✨');
-    });
-
-    function deleteCustomGame(id, event) {
-      if (event) event.stopPropagation();
-      const customGames = getCustomGames();
-      const target = customGames.find((g) => g.id === id);
-      const updated = customGames.filter((g) => g.id !== id);
-      saveCustomGames(updated);
-      renderGamesGrid();
-      if (target) showToast(`Removed "${target.title}"`, '🗑️');
-    }
-
-    /* =========================================================================
-       GAME THEATER CONTROLLER
-       ========================================================================= */
-    function launchGame(gameId) {
-      const game = getAllGames().find((g) => g.id === gameId);
-      if (!game) return;
-
-      cleanupActiveGame();
-      activeGame = game;
-
-      document.getElementById('theaterEmoji').textContent = game.emoji || '🎮';
-      document.getElementById('theaterTitle').textContent = game.title;
-      document.getElementById('theaterInstructions').textContent = game.instructions || '';
-      document.getElementById('theaterInstructionsMobile').textContent = game.instructions || '';
-
-      const theater = document.getElementById('gameTheater');
-      theater.classList.remove('hidden');
-      theater.classList.add('flex');
-      document.body.style.overflow = 'hidden';
-
-      mountActiveGame();
-    }
-
-    function cleanupActiveGame() {
-      if (typeof activeCleanup === 'function') {
-        try {
-          activeCleanup();
-        } catch (e) {
-          console.error('Cleanup error:', e);
-        }
-      }
-      activeCleanup = null;
-      document.getElementById('theaterStage').innerHTML = '';
-    }
-
-    function restartActiveGame() {
-      if (!activeGame) return;
-      cleanupActiveGame();
-      mountActiveGame();
-    }
-
-    function closeGameTheater() {
-      cleanupActiveGame();
-      activeGame = null;
-      if (document.fullscreenElement) {
-        document.exitFullscreen().catch(() => {});
-      }
-      const theater = document.getElementById('gameTheater');
-      theater.classList.add('hidden');
-      theater.classList.remove('flex');
-      document.body.style.overflow = '';
-    }
-
-    function toggleFullscreen() {
-      const theater = document.getElementById('gameTheater');
-      if (!document.fullscreenElement) {
-        if (theater.requestFullscreen) {
-          theater.requestFullscreen().catch(() => showToast('Fullscreen not supported here', '⚠️'));
-        }
-      } else {
-        document.exitFullscreen().catch(() => {});
-      }
-    }
-
-    function mountActiveGame() {
-      const stage = document.getElementById('theaterStage');
-      if (!activeGame) return;
-
-      if (!activeGame.builtIn) {
-        mountCustomIframeGame(stage, activeGame);
-        return;
+      /**
+       * Clears any pending animation timers.
+       */
+      function clearTimers() {
+        timers.forEach((id) => window.clearTimeout(id));
+        timers = [];
       }
 
-      switch (activeGame.id) {
-        case 'neon-snake':
-          activeCleanup = mountNeonSnake(stage);
-          break;
-        case 'memory-match':
-          activeCleanup = mountMemoryMatch(stage);
-          break;
-        case 'tic-tac-toe':
-          activeCleanup = mountTicTacToe(stage);
-          break;
-        case 'star-dodger':
-          activeCleanup = mountStarDodger(stage);
-          break;
-      }
-    }
-
-    /* =========================================================================
-       CUSTOM EMBEDDED IFRAME GAME
-       ========================================================================= */
-    function mountCustomIframeGame(stage, game) {
-      stage.innerHTML = `
-        <div class="w-full max-w-5xl h-full flex flex-col gap-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-300">
-            <span>If the game below doesn't load, the host website may block embedding.</span>
-            <a href="${escapeHtml(game.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-300 font-semibold transition">
-              Open in New Tab ↗
-            </a>
-          </div>
-          <div class="flex-1 min-h-[65vh] w-full rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 shadow-2xl">
-            <iframe
-              src="${escapeHtml(game.url)}"
-              class="w-full h-full min-h-[65vh] border-0"
-              allow="fullscreen; autoplay; gamepad"
-              sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
-            ></iframe>
-          </div>
-        </div>
-      `;
-    }
-
-    /* =========================================================================
-       GAME 1: NEON SNAKE (Arcade)
-       ========================================================================= */
-    function mountNeonSnake(stage) {
-      const highScore = getHighScores()['neon-snake'] || 0;
-
-      stage.innerHTML = `
-        <div class="w-full max-w-md flex flex-col items-center gap-4">
-          <!-- Score Bar -->
-          <div class="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-slate-900 border border-slate-800">
-            <div class="text-sm font-semibold text-slate-300">
-              Score: <span id="snakeScore" class="text-emerald-400 font-extrabold text-lg ml-1">0</span>
-            </div>
-            <div class="text-sm font-semibold text-slate-300">
-              Best: <span id="snakeBest" class="text-cyan-400 font-extrabold text-lg ml-1">${highScore}</span>
-            </div>
-          </div>
-
-          <!-- Canvas Container -->
-          <div class="relative w-full aspect-square rounded-2xl overflow-hidden border-2 border-emerald-500/40 bg-slate-950 shadow-[0_0_40px_-10px_rgba(16,185,129,0.4)]">
-            <canvas id="snakeCanvas" class="w-full h-full block"></canvas>
-            <!-- Game Over Overlay -->
-            <div id="snakeOverlay" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-sm flex-col items-center justify-center text-center p-6">
-              <div class="text-4xl mb-2">💥</div>
-              <h3 class="text-2xl font-extrabold text-white">Game Over</h3>
-              <p class="text-sm text-slate-300 mt-1">Final Score: <strong id="snakeFinalScore" class="text-emerald-400">0</strong></p>
-              <button id="snakePlayAgain" class="mt-5 px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-bold text-sm shadow-lg transition active:scale-95">
-                Play Again
-              </button>
-            </div>
-          </div>
-
-          <!-- On-Screen Mobile Controls -->
-          <div class="grid grid-cols-3 gap-2 w-44 select-none">
-            <div></div>
-            <button data-dir="UP" class="snake-ctrl h-12 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-emerald-600 text-white font-bold text-lg flex items-center justify-center border border-slate-700">▲</button>
-            <div></div>
-            <button data-dir="LEFT" class="snake-ctrl h-12 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-emerald-600 text-white font-bold text-lg flex items-center justify-center border border-slate-700">◀</button>
-            <button data-dir="DOWN" class="snake-ctrl h-12 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-emerald-600 text-white font-bold text-lg flex items-center justify-center border border-slate-700">▼</button>
-            <button data-dir="RIGHT" class="snake-ctrl h-12 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-emerald-600 text-white font-bold text-lg flex items-center justify-center border border-slate-700">▶</button>
-          </div>
-        </div>
-      `;
-
-      const canvas = document.getElementById('snakeCanvas');
-      const ctx = canvas.getContext('2d');
-      const scoreEl = document.getElementById('snakeScore');
-      const bestEl = document.getElementById('snakeBest');
-      const overlay = document.getElementById('snakeOverlay');
-      const finalScoreEl = document.getElementById('snakeFinalScore');
-
-      const GRID = 20;
-      let cellSize = 20;
-
-      function resizeCanvas() {
-        const rect = canvas.getBoundingClientRect();
-        const size = Math.floor(Math.min(rect.width, rect.height));
-        canvas.width = size;
-        canvas.height = size;
-        cellSize = size / GRID;
-        draw();
+      /**
+       * Measures the exact natural width of ".vip" so we can animate its width
+       * smoothly from 0px to its exact pixel width without layout jitter.
+       */
+      function measureVipWidth() {
+        const prevTransition = vipSuffix.style.transition;
+        vipSuffix.style.transition = 'none';
+        vipSuffix.style.width = 'auto';
+        const naturalWidth = vipSuffix.getBoundingClientRect().width;
+        vipSuffix.style.width = '0px';
+        // Force browser reflow before restoring transition
+        void vipSuffix.offsetWidth;
+        vipSuffix.style.transition = prevTransition;
+        return naturalWidth;
       }
 
-      let snake = [];
-      let dir = { x: 1, y: 0 };
-      let nextDir = { x: 1, y: 0 };
-      let food = { x: 12, y: 10 };
-      let score = 0;
-      let best = highScore;
-      let gameOver = false;
-      let loopId = null;
+      /**
+       * Runs the slow, deliberate 5-stage choreographed intro sequence:
+       * Stage 1 (0ms – 650ms): Fade out "(click to enter)" and drift downward
+       * Stage 2 (550ms – 1750ms): Fade, blur, and collapse "i" and "a" into "orbtl"
+       * Stage 3 (1500ms – 2600ms): Gently scale down to ~80% (staying large & centered)
+       *         while ".vip" expands on the right, gliding "orbtl" slightly left
+       * Stage 4 (2600ms – 4600ms): Hold large centered "orbtl.vip" for ~2s to showcase shimmer
+       * Stage 5 (4600ms – 5600ms): Smoothly fade out overlay and reveal the arcade
+       */
+      function runIntroSequence() {
+        if (isAnimating || splash.classList.contains('is-hidden')) return;
+        isAnimating = true;
+        splash.style.cursor = 'default';
 
-      function spawnFood() {
-        while (true) {
-          const fx = Math.floor(Math.random() * GRID);
-          const fy = Math.floor(Math.random() * GRID);
-          if (!snake.some((s) => s.x === fx && s.y === fy)) {
-            food = { x: fx, y: fy };
-            break;
-          }
-        }
-      }
-
-      function initGame() {
-        snake = [
-          { x: 6, y: 10 },
-          { x: 5, y: 10 },
-          { x: 4, y: 10 },
-        ];
-        dir = { x: 1, y: 0 };
-        nextDir = { x: 1, y: 0 };
-        score = 0;
-        gameOver = false;
-        scoreEl.textContent = '0';
-        overlay.classList.add('hidden');
-        overlay.classList.remove('flex');
-        spawnFood();
-        clearInterval(loopId);
-        loopId = setInterval(tick, 115);
-        draw();
-      }
-
-      function tick() {
-        if (gameOver) return;
-        dir = nextDir;
-        const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
-
-        // Wall or self collision
-        if (
-          head.x < 0 ||
-          head.x >= GRID ||
-          head.y < 0 ||
-          head.y >= GRID ||
-          snake.some((seg) => seg.x === head.x && seg.y === head.y)
-        ) {
-          gameOver = true;
-          clearInterval(loopId);
-          finalScoreEl.textContent = score;
-          overlay.classList.remove('hidden');
-          overlay.classList.add('flex');
-          return;
-        }
-
-        snake.unshift(head);
-
-        if (head.x === food.x && head.y === food.y) {
-          score += 10;
-          scoreEl.textContent = score;
-          if (score > best) {
-            best = score;
-            bestEl.textContent = best;
-            setHighScore('neon-snake', best);
-          }
-          spawnFood();
-        } else {
-          snake.pop();
-        }
-
-        draw();
-      }
-
-      function draw() {
-        if (!canvas.width) return;
-        // Dark background
-        ctx.fillStyle = '#060a14';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        // Subtle grid
-        ctx.strokeStyle = 'rgba(30, 41, 59, 0.45)';
-        ctx.lineWidth = 1;
-        for (let i = 0; i <= GRID; i++) {
-          const p = i * cellSize;
-          ctx.beginPath();
-          ctx.moveTo(p, 0);
-          ctx.lineTo(p, canvas.height);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(0, p);
-          ctx.lineTo(canvas.width, p);
-          ctx.stroke();
-        }
-
-        // Draw Food (glowing cyan/pink orb)
-        const fx = food.x * cellSize + cellSize / 2;
-        const fy = food.y * cellSize + cellSize / 2;
-        ctx.save();
-        ctx.shadowColor = '#f43f5e';
-        ctx.shadowBlur = 14;
-        ctx.fillStyle = '#fb7185';
-        ctx.beginPath();
-        ctx.arc(fx, fy, cellSize * 0.36, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        // Draw Snake
-        snake.forEach((seg, idx) => {
-          const x = seg.x * cellSize + 1.5;
-          const y = seg.y * cellSize + 1.5;
-          const s = cellSize - 3;
-          ctx.save();
-          if (idx === 0) {
-            ctx.shadowColor = '#10b981';
-            ctx.shadowBlur = 12;
-            ctx.fillStyle = '#34d399';
-          } else {
-            const alpha = Math.max(0.35, 1 - idx / (snake.length + 6));
-            ctx.fillStyle = `rgba(16, 185, 129, ${alpha})`;
-          }
-          ctx.beginPath();
-          ctx.roundRect(x, y, s, s, 5);
-          ctx.fill();
-          ctx.restore();
-        });
-      }
-
-      function setDirection(d) {
-        if (d === 'UP' && dir.y !== 1) nextDir = { x: 0, y: -1 };
-        if (d === 'DOWN' && dir.y !== -1) nextDir = { x: 0, y: 1 };
-        if (d === 'LEFT' && dir.x !== 1) nextDir = { x: -1, y: 0 };
-        if (d === 'RIGHT' && dir.x !== -1) nextDir = { x: 1, y: 0 };
-      }
-
-      function onKeyDown(e) {
-        const key = e.key.toLowerCase();
-        if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(key)) {
-          e.preventDefault();
-        }
-        if (key === 'arrowup' || key === 'w') setDirection('UP');
-        if (key === 'arrowdown' || key === 's') setDirection('DOWN');
-        if (key === 'arrowleft' || key === 'a') setDirection('LEFT');
-        if (key === 'arrowright' || key === 'd') setDirection('RIGHT');
-      }
-
-      window.addEventListener('keydown', onKeyDown);
-      window.addEventListener('resize', resizeCanvas);
-
-      document.querySelectorAll('.snake-ctrl').forEach((btn) => {
-        btn.addEventListener('click', () => setDirection(btn.dataset.dir));
-      });
-      document.getElementById('snakePlayAgain').addEventListener('click', initGame);
-
-      resizeCanvas();
-      initGame();
-
-      return () => {
-        clearInterval(loopId);
-        window.removeEventListener('keydown', onKeyDown);
-        window.removeEventListener('resize', resizeCanvas);
-      };
-    }
-
-    /* =========================================================================
-       GAME 2: MEMORY MATCH (Puzzle)
-       ========================================================================= */
-    function mountMemoryMatch(stage) {
-      const emojis = ['🎮', '🕹️', '👾', '🚀', '⚡', '💎', '🏆', '🔥'];
-      const bestMoves = getHighScores()['memory-match'];
-
-      stage.innerHTML = `
-        <div class="w-full max-w-md flex flex-col items-center gap-4">
-          <div class="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-slate-900 border border-slate-800">
-            <div class="text-sm font-semibold text-slate-300">
-              Moves: <span id="memMoves" class="text-purple-400 font-extrabold text-lg ml-1">0</span>
-            </div>
-            <div class="text-sm font-semibold text-slate-300">
-              Best: <span id="memBest" class="text-cyan-400 font-extrabold text-lg ml-1">${bestMoves ? bestMoves + ' moves' : '—'}</span>
-            </div>
-          </div>
-
-          <div id="memGrid" class="w-full grid grid-cols-4 gap-3"></div>
-
-          <div id="memWinBanner" class="hidden w-full p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-center">
-            <p class="text-emerald-300 font-bold text-base">🎉 All Pairs Matched!</p>
-            <p id="memWinText" class="text-xs text-slate-300 mt-1"></p>
-          </div>
-        </div>
-      `;
-
-      const grid = document.getElementById('memGrid');
-      const movesEl = document.getElementById('memMoves');
-      const bestEl = document.getElementById('memBest');
-      const winBanner = document.getElementById('memWinBanner');
-      const winText = document.getElementById('memWinText');
-
-      // Shuffle deck
-      const deck = [...emojis, ...emojis].sort(() => Math.random() - 0.5);
-      let flippedCards = [];
-      let matchedCount = 0;
-      let moves = 0;
-      let lockBoard = false;
-      let timeoutIds = [];
-
-      deck.forEach((emoji, idx) => {
-        const card = document.createElement('button');
-        card.className = 'memory-card aspect-square focus:outline-none';
-        card.dataset.emoji = emoji;
-        card.dataset.index = idx;
-        card.innerHTML = `
-          <div class="memory-card-inner">
-            <div class="memory-face bg-slate-800 hover:bg-slate-750 border-2 border-slate-700 hover:border-purple-500/60 text-2xl text-slate-500 shadow-md transition-colors">
-              ?
-            </div>
-            <div class="memory-face memory-back bg-gradient-to-br from-purple-600/30 to-cyan-500/30 border-2 border-purple-400/70 text-3xl sm:text-4xl shadow-lg">
-              ${emoji}
-            </div>
-          </div>
-        `;
-
-        card.addEventListener('click', () => {
-          if (lockBoard || card.classList.contains('flipped') || card.classList.contains('matched')) return;
-
-          card.classList.add('flipped');
-          flippedCards.push(card);
-
-          if (flippedCards.length === 2) {
-            moves++;
-            movesEl.textContent = moves;
-            const [first, second] = flippedCards;
-
-            if (first.dataset.emoji === second.dataset.emoji) {
-              first.classList.add('matched');
-              second.classList.add('matched');
-              flippedCards = [];
-              matchedCount++;
-
-              if (matchedCount === emojis.length) {
-                const currentBest = getHighScores()['memory-match'];
-                if (!currentBest || moves < currentBest) {
-                  setHighScore('memory-match', moves);
-                  bestEl.textContent = `${moves} moves`;
-                }
-                winText.textContent = `Completed in ${moves} moves. Click Restart to play again!`;
-                winBanner.classList.remove('hidden');
-              }
-            } else {
-              lockBoard = true;
-              const tid = setTimeout(() => {
-                first.classList.remove('flipped');
-                second.classList.remove('flipped');
-                flippedCards = [];
-                lockBoard = false;
-              }, 700);
-              timeoutIds.push(tid);
-            }
-          }
+        // Lock current pixel widths on "i" and "a" so CSS width transition is smooth
+        dropLetters.forEach((el) => {
+          const rect = el.getBoundingClientRect();
+          el.style.width = rect.width + 'px';
         });
 
-        grid.appendChild(card);
-      });
+        // Measure ".vip" width before starting
+        const targetVipWidth = measureVipWidth();
 
-      return () => {
-        timeoutIds.forEach((id) => clearTimeout(id));
-      };
-    }
+        // Force reflow so starting widths are committed
+        void stage.offsetWidth;
 
-    /* =========================================================================
-       GAME 3: TIC-TAC-TOE (Strategy — Smart AI & 2-Player)
-       ========================================================================= */
-    function mountTicTacToe(stage) {
-      let mode = 'AI'; // 'AI' or '2P'
-      let board = Array(9).fill(null);
-      let currentPlayer = 'X';
-      let isGameOver = false;
-      let sessionStats = { xWins: 0, oWins: 0, draws: 0 };
-      let aiTimeout = null;
+        // STAGE 1 (0ms – 650ms): Fade out "(click to enter)"
+        enterPrompt.classList.add('fade-out');
 
-      stage.innerHTML = `
-        <div class="w-full max-w-sm flex flex-col items-center gap-4">
-          <!-- Mode Toggle -->
-          <div class="w-full flex p-1 rounded-xl bg-slate-900 border border-slate-800">
-            <button id="tttModeAI" class="flex-1 py-2 rounded-lg text-xs sm:text-sm font-bold bg-gradient-to-r from-purple-600 to-cyan-500 text-white transition">
-              🤖 vs Smart AI
-            </button>
-            <button id="tttMode2P" class="flex-1 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition">
-              👥 2-Player Local
-            </button>
-          </div>
-
-          <!-- Status -->
-          <div id="tttStatus" class="text-sm sm:text-base font-bold text-cyan-300">
-            Your Turn (X)
-          </div>
-
-          <!-- Board -->
-          <div id="tttBoard" class="w-full grid grid-cols-3 gap-3"></div>
-
-          <!-- Scoreboard -->
-          <div class="w-full grid grid-cols-3 gap-2 text-center">
-            <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
-              <div class="text-[11px] uppercase text-slate-400 font-semibold">X Wins</div>
-              <div id="tttXWins" class="text-lg font-extrabold text-cyan-400">0</div>
-            </div>
-            <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
-              <div class="text-[11px] uppercase text-slate-400 font-semibold">Draws</div>
-              <div id="tttDraws" class="text-lg font-extrabold text-slate-300">0</div>
-            </div>
-            <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
-              <div id="tttOLabel" class="text-[11px] uppercase text-slate-400 font-semibold">AI Wins</div>
-              <div id="tttOWins" class="text-lg font-extrabold text-purple-400">0</div>
-            </div>
-          </div>
-
-          <button id="tttNextRound" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold transition">
-            New Round
-          </button>
-        </div>
-      `;
-
-      const boardEl = document.getElementById('tttBoard');
-      const statusEl = document.getElementById('tttStatus');
-      const btnAI = document.getElementById('tttModeAI');
-      const btn2P = document.getElementById('tttMode2P');
-
-      const WIN_LINES = [
-        [0, 1, 2], [3, 4, 5], [6, 7, 8],
-        [0, 3, 6], [1, 4, 7], [2, 5, 8],
-        [0, 4, 8], [2, 4, 6],
-      ];
-
-      function checkWinner(b) {
-        for (const [a, c, d] of WIN_LINES) {
-          if (b[a] && b[a] === b[c] && b[a] === b[d]) {
-            return { winner: b[a], line: [a, c, d] };
-          }
-        }
-        if (b.every((cell) => cell !== null)) return { winner: 'DRAW', line: [] };
-        return null;
-      }
-
-      // Minimax for Smart AI ('O')
-      function minimax(b, isMax) {
-        const res = checkWinner(b);
-        if (res) {
-          if (res.winner === 'O') return 10;
-          if (res.winner === 'X') return -10;
-          return 0;
-        }
-        if (isMax) {
-          let best = -Infinity;
-          for (let i = 0; i < 9; i++) {
-            if (!b[i]) {
-              b[i] = 'O';
-              best = Math.max(best, minimax(b, false));
-              b[i] = null;
-            }
-          }
-          return best;
-        } else {
-          let best = Infinity;
-          for (let i = 0; i < 9; i++) {
-            if (!b[i]) {
-              b[i] = 'X';
-              best = Math.min(best, minimax(b, true));
-              b[i] = null;
-            }
-          }
-          return best;
-        }
-      }
-
-      function bestAIMove() {
-        let bestScore = -Infinity;
-        let move = -1;
-        for (let i = 0; i < 9; i++) {
-          if (!board[i]) {
-            board[i] = 'O';
-            const score = minimax(board, false);
-            board[i] = null;
-            if (score > bestScore) {
-              bestScore = score;
-              move = i;
-            }
-          }
-        }
-        return move;
-      }
-
-      function renderBoard(winLine = []) {
-        boardEl.innerHTML = '';
-        board.forEach((val, idx) => {
-          const isWinCell = winLine.includes(idx);
-          const btn = document.createElement('button');
-          btn.className = `aspect-square rounded-2xl text-4xl font-black flex items-center justify-center border-2 transition ${
-            isWinCell
-              ? 'bg-emerald-500/25 border-emerald-400 scale-[1.02]'
-              : 'bg-slate-900 hover:bg-slate-800 border-slate-800 hover:border-purple-500/50'
-          } ${val === 'X' ? 'text-cyan-400' : 'text-purple-400'}`;
-          btn.textContent = val || '';
-          btn.addEventListener('click', () => handleCellClick(idx));
-          boardEl.appendChild(btn);
-        });
-      }
-
-      function handleCellClick(idx) {
-        if (isGameOver || board[idx]) return;
-        if (mode === 'AI' && currentPlayer === 'O') return;
-
-        makeMove(idx, currentPlayer);
-
-        if (!isGameOver && mode === 'AI' && currentPlayer === 'O') {
-          statusEl.textContent = 'AI is thinking...';
-          aiTimeout = setTimeout(() => {
-            const move = bestAIMove();
-            if (move !== -1) makeMove(move, 'O');
-          }, 320);
-        }
-      }
-
-      function makeMove(idx, player) {
-        board[idx] = player;
-        const result = checkWinner(board);
-
-        if (result) {
-          isGameOver = true;
-          renderBoard(result.line);
-          if (result.winner === 'DRAW') {
-            sessionStats.draws++;
-            document.getElementById('tttDraws').textContent = sessionStats.draws;
-            statusEl.textContent = "It's a Draw! 🤝";
-          } else {
-            if (result.winner === 'X') {
-              sessionStats.xWins++;
-              document.getElementById('tttXWins').textContent = sessionStats.xWins;
-              // Track total X wins in localStorage
-              const prevWins = getHighScores()['tic-tac-toe'] || 0;
-              setHighScore('tic-tac-toe', prevWins + 1);
-              statusEl.textContent = mode === 'AI' ? 'You Win! 🎉' : 'Player X Wins! 🎉';
-            } else {
-              sessionStats.oWins++;
-              document.getElementById('tttOWins').textContent = sessionStats.oWins;
-              statusEl.textContent = mode === 'AI' ? 'Smart AI Wins! 🤖' : 'Player O Wins! 🎉';
-            }
-          }
-          return;
-        }
-
-        currentPlayer = player === 'X' ? 'O' : 'X';
-        statusEl.textContent =
-          mode === 'AI'
-            ? currentPlayer === 'X'
-              ? 'Your Turn (X)'
-              : 'AI Turn (O)'
-            : `Player ${currentPlayer}'s Turn`;
-        renderBoard();
-      }
-
-      function resetRound() {
-        clearTimeout(aiTimeout);
-        board = Array(9).fill(null);
-        currentPlayer = 'X';
-        isGameOver = false;
-        statusEl.textContent = mode === 'AI' ? 'Your Turn (X)' : "Player X's Turn";
-        renderBoard();
-      }
-
-      btnAI.addEventListener('click', () => {
-        mode = 'AI';
-        btnAI.className = 'flex-1 py-2 rounded-lg text-xs sm:text-sm font-bold bg-gradient-to-r from-purple-600 to-cyan-500 text-white transition';
-        btn2P.className = 'flex-1 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition';
-        document.getElementById('tttOLabel').textContent = 'AI Wins';
-        resetRound();
-      });
-
-      btn2P.addEventListener('click', () => {
-        mode = '2P';
-        btn2P.className = 'flex-1 py-2 rounded-lg text-xs sm:text-sm font-bold bg-gradient-to-r from-purple-600 to-cyan-500 text-white transition';
-        btnAI.className = 'flex-1 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition';
-        document.getElementById('tttOLabel').textContent = 'O Wins';
-        resetRound();
-      });
-
-      document.getElementById('tttNextRound').addEventListener('click', resetRound);
-
-      renderBoard();
-
-      return () => {
-        clearTimeout(aiTimeout);
-      };
-    }
-
-    /* =========================================================================
-       GAME 4: STAR DODGER (Arcade — Canvas Spaceship Survival)
-       ========================================================================= */
-    function mountStarDodger(stage) {
-      const highScore = getHighScores()['star-dodger'] || 0;
-
-      stage.innerHTML = `
-        <div class="w-full max-w-lg flex flex-col items-center gap-4">
-          <div class="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-slate-900 border border-slate-800">
-            <div class="text-sm font-semibold text-slate-300">
-              Score: <span id="dodgerScore" class="text-amber-400 font-extrabold text-lg ml-1">0</span>
-            </div>
-            <div class="text-sm font-semibold text-slate-300">
-              Best: <span id="dodgerBest" class="text-cyan-400 font-extrabold text-lg ml-1">${highScore}</span>
-            </div>
-          </div>
-
-          <div class="relative w-full aspect-[4/5] max-h-[68vh] rounded-2xl overflow-hidden border-2 border-amber-500/40 bg-slate-950 shadow-[0_0_40px_-10px_rgba(245,158,11,0.35)] touch-none">
-            <canvas id="dodgerCanvas" class="w-full h-full block"></canvas>
-
-            <div id="dodgerOverlay" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-sm flex-col items-center justify-center text-center p-6">
-              <div class="text-4xl mb-2">☄️</div>
-              <h3 class="text-2xl font-extrabold text-white">Ship Destroyed!</h3>
-              <p class="text-sm text-slate-300 mt-1">Final Score: <strong id="dodgerFinalScore" class="text-amber-400">0</strong></p>
-              <button id="dodgerPlayAgain" class="mt-5 px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-rose-500 hover:from-amber-400 hover:to-rose-400 text-slate-950 font-bold text-sm shadow-lg transition active:scale-95">
-                Launch Again
-              </button>
-            </div>
-          </div>
-        </div>
-      `;
-
-      const canvas = document.getElementById('dodgerCanvas');
-      const ctx = canvas.getContext('2d');
-      const scoreEl = document.getElementById('dodgerScore');
-      const bestEl = document.getElementById('dodgerBest');
-      const overlay = document.getElementById('dodgerOverlay');
-      const finalScoreEl = document.getElementById('dodgerFinalScore');
-
-      let W = 400;
-      let H = 500;
-      let rafId = null;
-      let running = true;
-      let best = highScore;
-
-      const keys = { left: false, right: false };
-      let player = { x: 200, y: 440, w: 36, h: 36, speed: 6 };
-      let meteors = [];
-      let stars = [];
-      let bgStars = Array.from({ length: 45 }, () => ({
-        x: Math.random(),
-        y: Math.random(),
-        r: Math.random() * 1.6 + 0.4,
-        s: Math.random() * 0.003 + 0.001,
-      }));
-      let score = 0;
-      let frame = 0;
-
-      function resizeCanvas() {
-        const rect = canvas.getBoundingClientRect();
-        W = Math.floor(rect.width);
-        H = Math.floor(rect.height);
-        canvas.width = W;
-        canvas.height = H;
-        player.y = H - 56;
-        player.x = Math.min(Math.max(player.x, 24), W - 24);
-      }
-
-      function resetGame() {
-        player.x = W / 2;
-        player.y = H - 56;
-        meteors = [];
-        stars = [];
-        score = 0;
-        frame = 0;
-        running = true;
-        scoreEl.textContent = '0';
-        overlay.classList.add('hidden');
-        overlay.classList.remove('flex');
-      }
-
-      function update() {
-        if (!running) return;
-        frame++;
-
-        // Survival score ticks up gently
-        if (frame % 15 === 0) {
-          score += 1;
-          updateScoreUI();
-        }
-
-        // Player movement
-        if (keys.left) player.x -= player.speed;
-        if (keys.right) player.x += player.speed;
-        player.x = Math.max(22, Math.min(W - 22, player.x));
-
-        // Spawn meteors (difficulty scales gradually)
-        const spawnRate = Math.max(18, 42 - Math.floor(score / 25));
-        if (frame % spawnRate === 0) {
-          const r = 14 + Math.random() * 14;
-          meteors.push({
-            x: r + Math.random() * (W - r * 2),
-            y: -r,
-            r,
-            vy: 2.8 + Math.random() * 2.5 + Math.min(3.5, score / 80),
+        // STAGE 2 (550ms – 1750ms): Smoothly collapse "i" and "a" so "orbital" becomes "orbtl"
+        schedule(() => {
+          dropLetters.forEach((el) => {
+            el.style.width = '0px';
+            el.classList.add('collapsed');
           });
-        }
+        }, 550);
 
-        // Spawn collectible stars
-        if (frame % 75 === 0) {
-          stars.push({
-            x: 20 + Math.random() * (W - 40),
-            y: -16,
-            r: 12,
-            vy: 2.6 + Math.random() * 1.4,
-          });
-        }
+        // STAGE 3 (1500ms – 2600ms): Gently scale down slightly (still large & centered)
+        // and expand ".vip" on the right so "orbtl" naturally glides left while staying centered
+        schedule(() => {
+          const scaleFactor = window.innerWidth < 640 ? 0.78 : 0.82;
+          stage.style.transform = `scale(${scaleFactor})`;
 
-        // Update meteors & check collision
-        for (let i = meteors.length - 1; i >= 0; i--) {
-          const m = meteors[i];
-          m.y += m.vy;
-          const dx = m.x - player.x;
-          const dy = m.y - player.y;
-          if (Math.hypot(dx, dy) < m.r + 14) {
-            running = false;
-            finalScoreEl.textContent = score;
-            overlay.classList.remove('hidden');
-            overlay.classList.add('flex');
-            return;
-          }
-          if (m.y > H + 40) meteors.splice(i, 1);
-        }
+          vipSuffix.style.width = targetVipWidth + 'px';
+          vipSuffix.classList.add('revealed');
+        }, 1500);
 
-        // Update stars & check pickup
-        for (let i = stars.length - 1; i >= 0; i--) {
-          const s = stars[i];
-          s.y += s.vy;
-          const dx = s.x - player.x;
-          const dy = s.y - player.y;
-          if (Math.hypot(dx, dy) < s.r + 18) {
-            score += 15;
-            updateScoreUI();
-            stars.splice(i, 1);
-            continue;
-          }
-          if (s.y > H + 30) stars.splice(i, 1);
-        }
+        // STAGE 4 (2600ms – 4600ms): Hold "orbtl.vip" on screen for ~2 full seconds
+        // STAGE 5 (4600ms – 5600ms): Fade out overlay and reveal the main website
+        schedule(() => {
+          splash.classList.add('is-hidden');
+          mainSite.classList.add('site-revealed');
+          isAnimating = false;
+        }, 4600);
       }
 
-      function updateScoreUI() {
-        scoreEl.textContent = score;
-        if (score > best) {
-          best = score;
-          bestEl.textContent = best;
-          setHighScore('star-dodger', best);
-        }
-      }
+      /**
+       * Resets the splash screen to its initial state so the user can replay it.
+       */
+      function resetAndReplayIntro() {
+        clearTimers();
+        isAnimating = false;
 
-      function draw() {
-        ctx.fillStyle = '#050814';
-        ctx.fillRect(0, 0, W, H);
+        // Hide main site reveal state
+        mainSite.classList.remove('site-revealed');
 
-        // Background starfield
-        ctx.fillStyle = 'rgba(226, 232, 240, 0.55)';
-        bgStars.forEach((bs) => {
-          bs.y += bs.s;
-          if (bs.y > 1) bs.y = 0;
-          ctx.beginPath();
-          ctx.arc(bs.x * W, bs.y * H, bs.r, 0, Math.PI * 2);
-          ctx.fill();
+        // Temporarily disable transitions to snap elements back cleanly
+        stage.style.transition = 'none';
+        stage.style.transform = 'translateX(0) scale(1)';
+
+        vipSuffix.style.transition = 'none';
+        vipSuffix.style.width = '0px';
+        vipSuffix.classList.remove('revealed');
+
+        dropLetters.forEach((el) => {
+          el.style.transition = 'none';
+          el.style.width = 'auto';
+          el.classList.remove('collapsed');
         });
 
-        // Draw Collectible Stars
-        stars.forEach((s) => {
-          ctx.save();
-          ctx.shadowColor = '#fbbf24';
-          ctx.shadowBlur = 14;
-          ctx.fillStyle = '#fde047';
-          ctx.font = '22px Inter, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('⭐', s.x, s.y);
-          ctx.restore();
+        enterPrompt.classList.remove('fade-out');
+        splash.style.cursor = 'pointer';
+        splash.classList.remove('is-hidden');
+
+        // Force reflow, then restore CSS transitions
+        void splash.offsetWidth;
+        stage.style.transition = '';
+        vipSuffix.style.transition = '';
+        dropLetters.forEach((el) => {
+          el.style.transition = '';
         });
 
-        // Draw Meteors
-        meteors.forEach((m) => {
-          ctx.save();
-          ctx.shadowColor = '#f43f5e';
-          ctx.shadowBlur = 12;
-          const grad = ctx.createRadialGradient(m.x - m.r * 0.3, m.y - m.r * 0.3, 2, m.x, m.y, m.r);
-          grad.addColorStop(0, '#fb923c');
-          grad.addColorStop(0.6, '#e11d48');
-          grad.addColorStop(1, '#4c0519');
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        });
-
-        // Draw Spaceship
-        ctx.save();
-        ctx.translate(player.x, player.y);
-        ctx.shadowColor = '#38bdf8';
-        ctx.shadowBlur = 16;
-        // Thruster flame
-        ctx.fillStyle = '#f59e0b';
-        ctx.beginPath();
-        ctx.moveTo(-6, 14);
-        ctx.lineTo(6, 14);
-        ctx.lineTo(0, 24 + Math.random() * 6);
-        ctx.closePath();
-        ctx.fill();
-        // Ship hull
-        ctx.fillStyle = '#38bdf8';
-        ctx.beginPath();
-        ctx.moveTo(0, -20);
-        ctx.lineTo(16, 14);
-        ctx.lineTo(0, 8);
-        ctx.lineTo(-16, 14);
-        ctx.closePath();
-        ctx.fill();
-        // Cockpit
-        ctx.fillStyle = '#e0f2fe';
-        ctx.beginPath();
-        ctx.arc(0, -2, 4.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+        // Focus splash for keyboard accessibility
+        splash.focus();
       }
 
-      function loop() {
-        update();
-        draw();
-        rafId = requestAnimationFrame(loop);
-      }
+      // Trigger intro on click anywhere on the splash screen
+      splash.addEventListener('click', runIntroSequence);
 
-      function onKeyDown(e) {
-        const k = e.key.toLowerCase();
-        if (k === 'arrowleft' || k === 'a') keys.left = true;
-        if (k === 'arrowright' || k === 'd') keys.right = true;
-      }
-      function onKeyUp(e) {
-        const k = e.key.toLowerCase();
-        if (k === 'arrowleft' || k === 'a') keys.left = false;
-        if (k === 'arrowright' || k === 'd') keys.right = false;
-      }
-
-      function moveToClientX(clientX) {
-        const rect = canvas.getBoundingClientRect();
-        player.x = Math.max(22, Math.min(W - 22, clientX - rect.left));
-      }
-
-      function onMouseMove(e) {
-        if (running) moveToClientX(e.clientX);
-      }
-      function onTouchMove(e) {
-        if (running && e.touches.length > 0) {
-          e.preventDefault();
-          moveToClientX(e.touches[0].clientX);
+      // Trigger intro on Enter or Space key while splash is active
+      splash.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          runIntroSequence();
         }
-      }
+      });
 
-      window.addEventListener('keydown', onKeyDown);
-      window.addEventListener('keyup', onKeyUp);
-      window.addEventListener('resize', resizeCanvas);
-      canvas.addEventListener('mousemove', onMouseMove);
-      canvas.addEventListener('touchmove', onTouchMove, { passive: false });
-      document.getElementById('dodgerPlayAgain').addEventListener('click', resetGame);
-
-      resizeCanvas();
-      resetGame();
-      loop();
-
-      return () => {
-        cancelAnimationFrame(rafId);
-        window.removeEventListener('keydown', onKeyDown);
-        window.removeEventListener('keyup', onKeyUp);
-        window.removeEventListener('resize', resizeCanvas);
-        canvas.removeEventListener('mousemove', onMouseMove);
-        canvas.removeEventListener('touchmove', onTouchMove);
-      };
-    }
-
-    /* =========================================================================
-       INITIALIZATION & GLOBAL EVENTS
-       ========================================================================= */
-    document.getElementById('searchInput').addEventListener('input', (e) => {
-      searchQuery = e.target.value;
-      renderGamesGrid();
-    });
-
-    document.getElementById('logoBtn').addEventListener('click', () => {
-      resetFilters();
-    });
-
-    // Close modals with Escape key
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        const addModal = document.getElementById('addGameModal');
-        if (!addModal.classList.contains('hidden')) {
-          closeAddGameModal();
-        }
-      }
-    });
-
-    window.onload = function () {
-      renderCategoryPills();
-      renderGamesGrid();
-    };
+      // Allow replaying the intro anytime from the top navbar
+      replayBtn.addEventListener('click', resetAndReplayIntro);
+    })();
   </script>
 </body>
 </html>
